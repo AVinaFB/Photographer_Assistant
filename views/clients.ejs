@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clients - <%= firstName %> <%= lastName %></title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <h2><%= firstName %> <%= lastName %></h2>
+                <p>PHOTOGRAPHY</p>
+            </div>
+            <nav class="menu">
+                <a href="/dashboard"><i class="fa-solid fa-border-all"></i> Dashboard</a>
+                <a href="/portfolio"><i class="fa-regular fa-image"></i> Portfolio</a>
+                <a href="#"><i class="fa-regular fa-calendar"></i> Calendar</a>
+                <a href="/clients" class="active"><i class="fa-regular fa-user"></i> Clients</a>
+                <a href="/galleries"><i class="fa-regular fa-images"></i> Galleries</a>
+                <a href="#"><i class="fa-solid fa-chart-simple"></i> Analytics</a>
+                <a href="#"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <h3><%= firstName %> <%= lastName %></h3>
+                <p>PHOTOGRAPHY</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <h1>CLIENTS &amp; SESSION HISTORY</h1>
+                <form action="/clients" method="GET" class="search-bar">
+                    <input type="hidden" name="tab" value="<%= filters.tab %>">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" name="search" value="<%= filters.search %>" placeholder="Search">
+                </form>
+                <div class="user-profile">
+                    <i class="fa-regular fa-bell"></i>
+                    <div class="user-info">
+                        <img src="https://i.pravatar.cc/150?img=47" alt="Avatar">
+                        <span><%= firstName %> <%= lastName %></span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <a href="/logout" class="logout-btn" title="Выйти из аккаунта">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                </div>
+            </header>
+
+            <div class="galleries-layout">
+                <!-- Левая колонка: вкладки + поиск + таблица + пагинация -->
+                <div class="galleries-main">
+                    <div class="filters-bar">
+                        <a href="/clients?tab=all" class="filter-btn <%= filters.tab === 'all' ? 'active' : '' %>" style="text-decoration: none;">ALL CLIENTS</a>
+                        <a href="/clients?tab=pending" class="filter-btn <%= filters.tab === 'pending' ? 'active' : '' %>" style="text-decoration: none;">PENDING REQUESTS</a>
+                        <a href="/clients?tab=completed" class="filter-btn <%= filters.tab === 'completed' ? 'active' : '' %>" style="text-decoration: none;">COMPLETED SESSIONS</a>
+                        <a href="/clients?tab=archived" class="filter-btn <%= filters.tab === 'archived' ? 'active' : '' %>" style="text-decoration: none;">ARCHIVED CLIENTS</a>
+                        <a href="/clients?tab=recent" class="filter-btn <%= filters.tab === 'recent' ? 'active' : '' %>" style="text-decoration: none;">RECENT CONTACTS</a>
+                        <a href="/clients?tab=mine" class="filter-btn <%= filters.tab === 'mine' ? 'active' : '' %>" style="text-decoration: none;">MY CLIENTS</a>
+                    </div>
+
+                    <div class="filters-bar">
+                        <form action="/clients" method="GET" class="search-filter" style="margin-left: 0;">
+                            <input type="hidden" name="tab" value="<%= filters.tab %>">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" name="search" value="<%= filters.search %>" placeholder="Search">
+                        </form>
+
+                        <button type="button" class="filter-btn" style="margin-left: auto;" onclick="toggleFilters()">
+                            Advanced Filters <i class="fa-solid fa-filter"></i>
+                        </button>
+                    </div>
+
+                    <!-- Панель расширенных фильтров -->
+                    <form action="/clients" method="GET" id="advancedFiltersBox" class="card" style="display: <%= (filters.sessionType || filters.paymentStatus) ? 'flex' : 'none' %>; flex-direction: row; gap: 12px; align-items: center; margin-bottom: 20px; padding: 15px;">
+                        <input type="hidden" name="tab" value="<%= filters.tab %>">
+                        <input type="hidden" name="search" value="<%= filters.search %>">
+
+                        <select name="sessionType" class="btn-dark" style="padding: 8px 12px;">
+                            <option value="">All Session Types</option>
+                            <option value="Wedding" <%= filters.sessionType === 'Wedding' ? 'selected' : '' %>>Wedding</option>
+                            <option value="Portrait" <%= filters.sessionType === 'Portrait' ? 'selected' : '' %>>Portrait</option>
+                            <option value="EDITORIAL" <%= filters.sessionType === 'EDITORIAL' ? 'selected' : '' %>>EDITORIAL</option>
+                        </select>
+
+                        <select name="paymentStatus" class="btn-dark" style="padding: 8px 12px;">
+                            <option value="">All Payment Statuses</option>
+                            <option value="Paid" <%= filters.paymentStatus === 'Paid' ? 'selected' : '' %>>Paid</option>
+                            <option value="Pending" <%= filters.paymentStatus === 'Pending' ? 'selected' : '' %>>Pending</option>
+                        </select>
+
+                        <button type="submit" class="btn-teal" style="padding: 8px 16px;">Apply</button>
+                        <a href="/clients?tab=<%= filters.tab %>" class="btn-dark" style="padding: 8px 14px; text-decoration: none;">Reset</a>
+                    </form>
+
+                    <!-- Таблица клиентов -->
+                    <div class="card" style="padding: 15px 20px;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid #2a2a2a; color: #888; font-size: 11px; letter-spacing: 1px;">
+                                    <th style="padding: 12px 10px;">CLIENT NAME</th>
+                                    <th style="padding: 12px 10px;">SESSION TYPE</th>
+                                    <th style="padding: 12px 10px;">LATEST SESSION DATE</th>
+                                    <th style="padding: 12px 10px;">TOTAL SESSIONS</th>
+                                    <th style="padding: 12px 10px;">PAYMENT STATUS</th>
+                                    <th style="padding: 12px 10px; text-align: right;">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (!clients || clients.length === 0) { %>
+                                    <tr>
+                                        <td colspan="6" style="text-align: center; color: #888; padding: 30px;">
+                                            Клиентов по выбранному фильтру пока нет
+                                        </td>
+                                    </tr>
+                                <% } else { %>
+                                    <% clients.forEach((client) => { %>
+                                        <%
+                                            let badgeClass = 'badge-published';
+                                            if (client.sessionType === 'Wedding') badgeClass = 'badge-draft';
+                                            else if (client.sessionType === 'EDITORIAL') badgeClass = 'badge-archived';
+                                        %>
+                                        <tr style="border-bottom: 1px solid #2a2a2a; font-size: 13px;">
+                                            <td style="padding: 14px 10px;">
+                                                <div class="user-info" title="<%= client.fullName %> (<%= client.email %>)">
+                                                    <img src="<%= client.avatar %>" alt="<%= client.name %>">
+                                                    <span><%= client.name %></span>
+                                                </div>
+                                            </td>
+                                            <td style="padding: 14px 10px;">
+                                                <span class="badge <%= badgeClass %>"><%= client.sessionType %></span>
+                                            </td>
+                                            <td style="padding: 14px 10px; color: #aaa;">
+                                                <%= client.formattedDate %>
+                                            </td>
+                                            <td style="padding: 14px 10px;">
+                                                <%= client.totalSessions %>
+                                            </td>
+                                            <td style="padding: 14px 10px; font-weight: 600;">
+                                                <span class="<%= client.paymentStatus === 'Paid' ? 'status-paid' : 'status-pending' %>">
+                                                    <%= client.paymentStatus %>
+                                                </span>
+                                            </td>
+                                            <td style="padding: 14px 10px; text-align: right;">
+                                                <form action="/clients/<%= client.id %>/toggle-status" method="POST" style="display: inline;">
+                                                    <button type="submit" class="btn-dark" style="padding: 4px 10px;" title="Переключить статус Paid / Pending">
+                                                        •••
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+
+                        <!-- Пагинация -->
+                        <div class="filters-bar" style="justify-content: center; margin-top: 20px; margin-bottom: 0;">
+                            <a href="/clients?tab=<%= filters.tab %>&search=<%= encodeURIComponent(filters.search) %>&page=1" class="filter-btn" style="text-decoration: none;">|&lt;</a>
+                            <a href="/clients?tab=<%= filters.tab %>&search=<%= encodeURIComponent(filters.search) %>&page=<%= Math.max(1, pagination.page - 1) %>" class="filter-btn" style="text-decoration: none;">&lt;</a>
+                            <span class="filter-btn active" style="cursor: default;">Page <%= pagination.page %> / <%= pagination.totalPages %></span>
+                            <a href="/clients?tab=<%= filters.tab %>&search=<%= encodeURIComponent(filters.search) %>&page=<%= Math.min(pagination.totalPages, pagination.page + 1) %>" class="filter-btn" style="text-decoration: none;">&gt;</a>
+                            <a href="/clients?tab=<%= filters.tab %>&search=<%= encodeURIComponent(filters.search) %>&page=<%= pagination.totalPages %>" class="filter-btn" style="text-decoration: none;">&gt;|</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая колонка -->
+                <aside class="galleries-sidebar">
+                    <div class="card" style="margin-bottom: 20px;">
+                        <h2>CLIENT MANAGEMENT (<%= totalClientsCount %>)</h2>
+                        <div class="management-buttons">
+                            <button type="button" class="btn-teal" onclick="openClientModal()">ADD NEW CLIENT</button>
+                            <a href="/clients?tab=pending" class="btn-dark" style="text-align: center; text-decoration: none;">VIEW PENDING REQUESTS</a>
+                            <a href="mailto:?subject=Photography%20Session" class="btn-dark" style="text-align: center; text-decoration: none;">BULK EMAIL</a>
+                            <button type="button" class="btn-dark" onclick="openClientModal()">IMPORT CLIENTS</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>RECENT CLIENT ACTIVITY</h2>
+                        <div style="margin-top: 15px;">
+                            <% if (!activities || activities.length === 0) { %>
+                                <p class="subtitle">Пока нет недавней активности</p>
+                            <% } else { %>
+                                <% activities.forEach((act) => { %>
+                                    <div class="activity-item">
+                                        <p><%= act.title %></p>
+                                        <span><%= act.meta %></span>
+                                    </div>
+                                <% }) %>
+                            <% } %>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно добавления клиента (классы .modal, .modal-content, .close-btn, .input-group из style.css) -->
+    <div id="addClientModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeClientModal()">&times;</span>
+            <h2>ADD NEW CLIENT</h2>
+
+            <form action="/clients/create" method="POST">
+                <div class="input-group">
+                    <label>Имя</label>
+                    <input type="text" name="first_name" required placeholder="Например: Anna">
+                </div>
+
+                <div class="input-group">
+                    <label>Фамилия</label>
+                    <input type="text" name="last_name" required placeholder="Например: Petrova">
+                </div>
+
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" name="email" required placeholder="client@example.com">
+                </div>
+
+                <div class="input-group">
+                    <label>Тип съёмки</label>
+                    <select name="session_type" class="btn-dark" style="width: 100%; padding: 14px; font-size: 14px;">
+                        <option value="Wedding">Wedding</option>
+                        <option value="Portrait" selected>Portrait</option>
+                        <option value="EDITORIAL">EDITORIAL</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Дата съёмки</label>
+                    <input type="date" name="session_date">
+                </div>
+
+                <button type="submit" class="btn-teal" style="width: 100%;">СОХРАНИТЬ КЛИЕНТА</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openClientModal() {
+            document.getElementById('addClientModal').style.display = 'flex';
+        }
+        function closeClientModal() {
+            document.getElementById('addClientModal').style.display = 'none';
+        }
+        function toggleFilters() {
+            const box = document.getElementById('advancedFiltersBox');
+            box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1261 @@
+/* =========================================
+   1. БАЗОВЫЕ СБРОСЫ И ШРИФТЫ
+   ========================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #121212;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* =========================================
+   2. ОБЩАЯ СТРУКТУРА (СЕТКА САЙТА)
+   ========================================= */
+.dashboard-container {
+    display: flex !important;
+    width: 100% !important;
+    height: 100vh !important;
+}
+
+/* ЛЕВОЕ МЕНЮ */
+.sidebar {
+    width: 280px;
+    background-color: #1e1e1e;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #333;
+    flex-shrink: 0;
+}
+
+.logo-area {
+    padding: 35px 25px;
+    border-bottom: 1px solid #333;
+}
+
+.logo-area h2, .sidebar-footer h3 {
+    color: #fff;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.logo-area p, .sidebar-footer p {
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.menu {
+    flex: 1;
+    padding: 25px 0;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    padding: 18px 25px;
+    color: #aaa;
+    text-decoration: none;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.menu a:hover, .menu a.active {
+    color: #d4af37;
+    background-color: #2a2a2a;
+    border-left: 3px solid #d4af37;
+}
+
+.menu a i {
+    width: 35px;
+    font-size: 18px;
+    transition: 0.3s;
+}
+
+.menu a:hover i {
+    color: #d4af37; 
+}
+
+.sidebar-footer {
+    padding: 25px;
+    border-top: 1px solid #333;
+}
+
+/* ОСНОВНАЯ ЧАСТЬ */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #121212;
+    overflow-y: auto;
+}
+
+/* ВЕРХНЯЯ ПАНЕЛЬ */
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background-color: #1e1e1e;
+    border-bottom: 1px solid #333;
+    flex-shrink: 0;
+}
+
+.top-header h1 {
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 2px;
+}
+
+.search-bar {
+    background-color: #2a2a2a;
+    padding: 10px 20px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    width: 400px;
+}
+
+.search-bar i {
+    color: #888;
+    margin-right: 10px;
+}
+
+.search-bar input {
+    background: none;
+    border: none;
+    color: #fff;
+    outline: none;
+    width: 100%;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.user-profile i {
+    color: #d4af37;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.user-info img {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.user-info span {
+    font-size: 14px;
+}
+
+.user-info .fa-chevron-down {
+    color: #fff;
+    font-size: 12px;
+}
+
+/* =========================================
+   3. СТИЛИ ДЛЯ DASHBOARD (ГЛАВНАЯ)
+   ========================================= */
+.grid-layout {
+    padding: 30px 40px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 20px;
+}
+
+.card {
+    background-color: #1e1e1e;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #2a2a2a;
+    display: flex;
+    flex-direction: column;
+    transition: 0.3s ease;
+}
+
+.card:hover {
+    border-color: rgba(212, 175, 55, 0.5);
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+}
+
+.card-wide {
+    grid-column: span 2;
+}
+
+.card h2 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+    color: #fff;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 15px;
+}
+
+.placeholder-box {
+    background-color: #2a2a2a;
+    border-radius: 8px;
+    flex: 1;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    font-size: 12px;
+    border: 1px dashed #444;
+}
+
+.stats-number {
+    font-size: 48px;
+    font-weight: 300;
+    color: #fff;
+    margin-bottom: 15px;
+}
+
+/* =========================================
+   4. СТИЛИ ДЛЯ ВХОДА И РЕГИСТРАЦИИ
+   ========================================= */
+.login-body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #121212;
+}
+
+.login-container {
+    background-color: #1e1e1e;
+    padding: 60px 50px;
+    border-radius: 16px;
+    border: 1px solid #333;
+    width: 100%;
+    max-width: 550px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.login-container h2 {
+    color: #d4af37;
+    letter-spacing: 2px;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.login-container p {
+    color: #888;
+    font-size: 15px;
+    margin-bottom: 35px;
+}
+
+.input-group {
+    text-align: left;
+    margin-bottom: 25px;
+}
+
+.input-group label {
+    display: block;
+    color: #aaa;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 16px;
+    background-color: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.input-group input:focus {
+    border-color: #d4af37;
+    background-color: #333;
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+}
+
+.btn-gold {
+    width: 100%;
+    padding: 18px;
+    background-color: #d4af37;
+    color: #121212;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+}
+
+.btn-gold:hover {
+    background-color: #f1c40f;
+    transform: translateY(-2px);
+}
+
+.error-msg {
+    background-color: rgba(255, 0, 0, 0.1);
+    color: #ff4d4d;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.auth-links {
+    margin-top: 25px;
+    font-size: 14px;
+    color: #888;
+}
+
+.auth-links a {
+    color: #d4af37;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-links a:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
+   5. СТИЛИ ДЛЯ СТРАНИЦЫ ГАЛЕРЕЙ
+   ========================================= */
+.galleries-layout {
+    display: flex;
+    padding: 30px 40px;
+    gap: 20px;
+    width: 100%;
+}
+
+.galleries-main {
+    flex: 1;
+}
+
+.galleries-sidebar {
+    width: 320px;
+    flex-shrink: 0;
+}
+
+.filters-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    background-color: transparent;
+    border: 1px solid #444;
+    color: #aaa;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.3s;
+}
+
+.filter-btn:hover, .filter-btn.active {
+    background-color: #5bc0be;
+    color: #121212;
+    border-color: #5bc0be;
+    font-weight: 600;
+}
+
+.search-filter {
+    background-color: #2a2a2a;
+    padding: 8px 15px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    width: 250px;
+}
+
+.search-filter input {
+    background: none;
+    border: none;
+    color: #fff;
+    outline: none;
+    width: 100%;
+    font-size: 12px;
+    margin-left: 8px;
+}
+
+.galleries-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.gallery-card {
+    background-color: #1e1e1e;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #2a2a2a;
+    transition: 0.3s;
+}
+
+.gallery-card:hover {
+    border-color: rgba(91, 192, 190, 0.5);
+}
+
+.gallery-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+}
+
+.gallery-card-content {
+    padding: 15px;
+}
+
+.gallery-card-content h4 {
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.gallery-meta {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 10px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.badge-published { background-color: #5bc0be; color: #121212; }
+.badge-draft { background-color: #444; color: #aaa; }
+.badge-archived { background-color: #8e44ad; color: #fff; }
+
+.management-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-teal {
+    background-color: #5bc0be;
+    color: #121212;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-teal:hover {
+    background-color: #4aa8a6;
+}
+
+.btn-dark {
+    background-color: #2a2a2a;
+    color: #aaa;
+    border: 1px solid #444;
+    padding: 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-dark:hover {
+    background-color: #333;
+    color: #fff;
+}
+
+.activity-item {
+    margin-bottom: 15px;
+    border-bottom: 1px solid #2a2a2a;
+    padding-bottom: 10px;
+}
+
+.activity-item p { font-size: 13px; color: #ddd; margin-bottom: 5px; }
+.activity-item span { font-size: 11px; color: #666; }
+
+/* МОДАЛЬНОЕ ОКНО */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: #1e1e1e;
+    padding: 40px;
+    border-radius: 12px;
+    width: 500px;
+    border: 1px solid #333;
+    position: relative;
+}
+
+.close-btn {
+    position: absolute;
+    top: 15px; right: 20px;
+    color: #888;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.close-btn:hover { color: #fff; }
+
+.modal-content h2 { color: #5bc0be; margin-bottom: 20px; }
+/* --- Кнопка выхода --- */
+.logout-btn {
+    color: #ff4d4d; /* Красный цвет */
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    text-decoration: none;
+    margin-left: 10px;
+}
+
+.logout-btn:hover {
+    color: #ff1a1a;
+    transform: scale(1.1);
+}
+.status-paid { color: #5bc0be; }
+.status-pending { color: #d4af37; }
+/* --- СТИЛИ ДЛЯ ГЛАВНОЙ СТРАНИЦЫ (LANDING) --- */
+.landing-body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(rgba(18, 18, 18, 0.8), rgba(18, 18, 18, 0.9)), url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+    margin: 0;
+}
+
+.landing-container {
+    text-align: center;
+    max-width: 800px;
+    padding: 40px;
+}
+
+.landing-content h1 {
+    color: #d4af37;
+    font-size: 64px;
+    letter-spacing: 5px;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.landing-content h2 {
+    color: #fff;
+    font-size: 20px;
+    letter-spacing: 8px;
+    margin-bottom: 30px;
+    font-weight: 300;
+}
+
+.landing-content p {
+    color: #aaa;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 50px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.landing-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.btn-outline {
+    background-color: transparent;
+    color: #d4af37;
+    border: 2px solid #d4af37;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-outline:hover {
+    background-color: #d4af37;
+    color: #121212;
+    transform: translateY(-2px);
+}
+
+/* Стили для страницы приветствия (лендинга) */
+body.landing-body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #0f131a;
+    /* Размытый градиентный фон */
+    background-image: 
+        radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.25) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(245, 158, 11, 0.2) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.8) 0%, #0b0f17 100%);
+    font-family: 'Montserrat', sans-serif;
+    overflow: hidden;
+    color: #ffffff;
+}
+
+/* Центральная карточка в стиле боковой панели */
+.landing-card {
+    background: rgba(22, 27, 34, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 45px 60px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 158, 11, 0.05);
+    max-width: 620px;
+    width: 90%;
+}
+
+/* Логотип */
+.landing-logo {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 0 0 5px 0;
+    color: #ffffff;
+}
+
+.landing-logo span {
+    color: #f59e0b; /* золотистый акцент слэша */
+    font-weight: 300;
+}
+
+.landing-subtitle {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    color: #94a3b8;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+}
+
+/* Заголовок-описание */
+.landing-card h2 {
+    font-size: 18px;
+    font-weight: 400;
+    color: #e2e8f0;
+    line-height: 1.5;
+    margin-bottom: 35px;
+}
+
+/* Блок с кнопками */
+.landing-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+/* Кнопка «Войти» (золотая) */
+.landing-card .btn-gold {
+    background-color: #f59e0b;
+    color: #0f131a;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.landing-card .btn-gold:hover {
+    background-color: #fbbf24;
+    transform: translateY(-1px);
+}
+
+/* Кнопка «Зарегистрироваться» (контурная) */
+.landing-card .btn-outline {
+    background: transparent;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.landing-card .btn-outline:hover {
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Подпись внизу */
+.landing-footer {
+    position: absolute;
+    bottom: 25px;
+    font-size: 12px;
+    color: #64748b;
+    letter-spacing: 0.5px;
+}
+
+/* Общие настройки темной темы */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.client-body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: #0b0f17;
+    color: #e2e8f0;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Макет панели */
+.dashboard-container {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* Сайдбар (боковая панель) */
+.sidebar {
+    width: 260px;
+    background-color: #161b22;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 0;
+}
+
+.logo-area {
+    padding: 0 24px 24px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo-area h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+}
+
+.logo-area p {
+    font-size: 11px;
+    color: #64748b;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+    text-transform: uppercase;
+}
+
+.menu {
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-grow: 1;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.menu a:hover, .menu a.active {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+
+.sidebar-footer {
+    padding: 0 20px;
+}
+
+.btn-logout-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #94a3b8;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.btn-logout-side:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Основная часть */
+.main-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #0f131a;
+    overflow-y: auto;
+}
+
+.top-header {
+    height: 70px;
+    background-color: #161b22;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+}
+
+.top-header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #f1f5f9;
+    letter-spacing: 0.5px;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.user-info span {
+    font-size: 14px;
+    font-weight: 500;
+    color: #e2e8f0;
+}
+
+.logout-btn {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.logout-btn:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Сетка галерей */
+.content-body {
+    padding: 32px;
+}
+
+.galleries-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+.gallery-card {
+    background-color: #161b22;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.gallery-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(245, 158, 11, 0.3);
+}
+
+.gallery-img-wrap {
+    width: 100%;
+    height: 180px;
+    overflow: hidden;
+}
+
+.gallery-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.gallery-card:hover .gallery-img-wrap img {
+    transform: scale(1.05);
+}
+
+.gallery-card-content {
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.gallery-card-content h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #f1f5f9;
+}
+
+/* Статусы (бейджи) */
+.badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+}
+
+.badge-published {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.badge-draft {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+}
+
+.badge-archived {
+    background-color: rgba(100, 116, 139, 0.15);
+    color: #94a3b8;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.empty-state i {
+    font-size: 36px;
+    margin-bottom: 12px;
+    color: #475569;
+}
+
+.admin-body {
+    margin: 0;
+    min-height: 100vh;
+    background: #14171a;
+    color: #f3f4f6;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: 225px;
+    flex-shrink: 0;
+    background: #181c20;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-brand-top {
+    height: 68px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.admin-nav {
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.admin-nav-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.admin-nav-item:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.admin-nav-item.is-active {
+    color: #eab308;
+    background: rgba(234, 179, 8, 0.08);
+    border-left-color: #eab308;
+}
+
+.admin-nav-badge {
+    font-weight: 700;
+    font-size: 13px;
+    color: inherit;
+    min-width: 18px;
+    text-align: center;
+}
+
+.admin-nav-icon {
+    font-size: 14px;
+    min-width: 18px;
+    text-align: center;
+}
+
+.admin-sidebar-footer {
+    padding: 18px 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    text-align: center;
+}
+
+.admin-role-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.admin-role-sub {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+
+.admin-main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-topbar {
+    height: 68px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.admin-logout-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #1f221d;
+    border: 1px solid rgba(234, 179, 8, 0.25);
+    color: #eab308;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.admin-logout-btn:hover {
+    background: rgba(234, 179, 8, 0.14);
+    border-color: #eab308;
+}
+
+.admin-content {
+    padding: 8px 28px 36px;
+}
+
+.admin-section {
+    display: none;
+}
+
+.admin-section.is-visible {
+    display: block;
+}
+
+/* Карточки статистики */
+.admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(260px, 1fr));
+    gap: 24px;
+    max-width: 1160px;
+}
+
+.admin-stat-card {
+    background: #191916;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    padding: 24px 26px 28px;
+    min-height: 225px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.admin-stat-card h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.admin-stat-desc {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #9ca3af;
+}
+
+.admin-stat-value {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1;
+    color: #ffffff;
+}
+
+/* Блоки жалоб и предложений */
+.admin-panel-card {
+    background: #191916;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    padding: 24px 28px;
+    max-width: 1120px;
+}
+
+.admin-panel-title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.admin-panel-subtitle {
+    margin: 0 0 22px;
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-table th {
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+}
+
+.admin-table td {
+    padding: 14px;
+    font-size: 13px;
+    color: #e5e7eb;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.admin-empty-row td {
+    height: 76px;
+    border-bottom: none;
+}
+
+.admin-offers-card {
+    min-height: 230px;
+}
+
+.admin-dev-placeholder {
+    padding: 52px 16px 28px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+@media (max-width: 960px) {
+    .admin-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

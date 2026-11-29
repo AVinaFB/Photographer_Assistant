@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Admin — FramesBeetwen</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <h2>System Admin</h2>
+            </div>
+
+            <nav class="menu">
+                <a href="#"
+                   class="admin-tab-link <%= activeTab === 'overview' ? 'active' : '' %>"
+                   data-tab="overview"
+                   onclick="switchAdminTab(event, 'overview')">
+                    <i style="font-style: normal; font-weight: 700; font-size: 13px;">FB</i>
+                    <span>FramesBeetwen</span>
+                </a>
+
+                <a href="#"
+                   class="admin-tab-link <%= activeTab === 'complaints' ? 'active' : '' %>"
+                   data-tab="complaints"
+                   onclick="switchAdminTab(event, 'complaints')">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>Complaints</span>
+                </a>
+
+                <a href="#"
+                   class="admin-tab-link <%= activeTab === 'offers' ? 'active' : '' %>"
+                   data-tab="offers"
+                   onclick="switchAdminTab(event, 'offers')">
+                    <i class="fa-regular fa-message"></i>
+                    <span>Offers</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer" style="text-align: center;">
+                <h3><%= firstName %> <%= lastName %></h3>
+                <p style="letter-spacing: 0.5px; font-size: 11px;">Администратор</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div></div>
+                <div class="user-profile">
+                    <a href="/logout" class="logout-btn" title="Выйти из аккаунта">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- ВКЛАДКА 1: FB FramesBeetwen -->
+            <section id="tab-overview"
+                     class="grid-layout admin-section"
+                     style="display: <%= activeTab === 'overview' ? 'grid' : 'none' %>; grid-template-columns: repeat(3, minmax(260px, 1fr)); max-width: 1180px;">
+                <div class="card" style="min-height: 220px; justify-content: space-between;">
+                    <div>
+                        <h2>Общее количество пользователей</h2>
+                        <p class="subtitle">Количество пользователей и фотографов и клиентов на данный момент существования веб-сайта</p>
+                    </div>
+                    <div class="stats-number" style="text-align: center; font-weight: 700; margin-bottom: 0;"><%= stats.totalUsers %></div>
+                </div>
+
+                <div class="card" style="min-height: 220px; justify-content: space-between;">
+                    <div>
+                        <h2>Количество фотографов</h2>
+                        <p class="subtitle">Количество пользователей и фотографов на данный момент существования веб-сайта</p>
+                    </div>
+                    <div class="stats-number" style="text-align: center; font-weight: 700; margin-bottom: 0;"><%= stats.photographers %></div>
+                </div>
+
+                <div class="card" style="min-height: 220px; justify-content: space-between;">
+                    <div>
+                        <h2>Количество клиентов</h2>
+                        <p class="subtitle">Количество пользователей клиентов на данный момент существования веб-сайта</p>
+                    </div>
+                    <div class="stats-number" style="text-align: center; font-weight: 700; margin-bottom: 0;"><%= stats.clients %></div>
+                </div>
+
+                <div class="card" style="min-height: 220px; justify-content: space-between;">
+                    <div>
+                        <h2>Количество галерей</h2>
+                        <p class="subtitle">Количество галерей созданных фотографами на данный момент</p>
+                    </div>
+                    <div class="stats-number" style="text-align: center; font-weight: 700; margin-bottom: 0;"><%= stats.galleries %></div>
+                </div>
+            </section>
+
+            <!-- ВКЛАДКА 2: Complaints -->
+            <section id="tab-complaints"
+                     class="admin-section"
+                     style="display: <%= activeTab === 'complaints' ? 'block' : 'none' %>; padding: 30px 40px;">
+                <div class="card" style="max-width: 1140px;">
+                    <h2>ЗАЯВКИ О НАРУШЕНИЯХ ПОЛЬЗОВАТЕЛЕЙ</h2>
+                    <p class="subtitle">Список пользователь веб-сайта, которые выявили те или иные нарушения со стороны других пользователей</p>
+
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid #2a2a2a; color: #fff; font-size: 13px;">
+                                    <th style="padding: 12px 14px;">ID_отправителя</th>
+                                    <th style="padding: 12px 14px;">ID_ответчика</th>
+                                    <th style="padding: 12px 14px;">Причина</th>
+                                    <th style="padding: 12px 14px;">Текст обращения</th>
+                                    <th style="padding: 12px 14px;">Комментарий администратора</th>
+                                    <th style="padding: 12px 14px;">Статус обращения</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (!complaints || complaints.length === 0) { %>
+                                    <tr>
+                                        <td colspan="6" style="height: 80px;"></td>
+                                    </tr>
+                                <% } else { %>
+                                    <% complaints.forEach((item) => { %>
+                                        <tr style="border-bottom: 1px solid #2a2a2a; font-size: 13px;">
+                                            <td style="padding: 12px 14px;"><%= item.senderId %></td>
+                                            <td style="padding: 12px 14px;"><%= item.targetId %></td>
+                                            <td style="padding: 12px 14px;"><%= item.reason %></td>
+                                            <td style="padding: 12px 14px;"><%= item.message %></td>
+                                            <td style="padding: 12px 14px;"><%= item.adminComment %></td>
+                                            <td style="padding: 12px 14px;"><%= item.status %></td>
+                                        </tr>
+                                    <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ВКЛАДКА 3: Offers -->
+            <section id="tab-offers"
+                     class="admin-section"
+                     style="display: <%= activeTab === 'offers' ? 'block' : 'none' %>; padding: 30px 40px;">
+                <div class="card" style="max-width: 1140px; min-height: 220px;">
+                    <h2>Общее количество пользователей</h2>
+                    <p class="subtitle">Предложения пользователей приложения</p>
+                    <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 36px 16px;">
+                        <h2 style="font-size: 28px; font-weight: 700; margin: 0; text-align: center;">Данная функция находится в разработке</h2>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function switchAdminTab(event, tabName) {
+            event.preventDefault();
+
+            document.querySelectorAll('.admin-tab-link').forEach((link) => {
+                link.classList.toggle('active', link.dataset.tab === tabName);
+            });
+
+            document.querySelectorAll('.admin-section').forEach((sec) => {
+                const isTarget = sec.id === 'tab-' + tabName;
+                sec.style.display = isTarget ? (tabName === 'overview' ? 'grid' : 'block') : 'none';
+            });
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', tabName);
+            window.history.replaceState({}, '', url);
+        }
+    </script>
+</body>
+</html>

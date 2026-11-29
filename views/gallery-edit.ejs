@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= (typeof gallery !== 'undefined' && gallery.title) ? gallery.title : 'Проект' %> — Управление галереей</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="client-body" style="background: #0f131a; color: #fff; font-family: 'Montserrat', sans-serif; margin: 0;">
+    <div class="dashboard-container" style="display: flex; min-height: 100vh;">
+        <aside class="sidebar" style="width: 260px; background: #161b22; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; justify-content: space-between; padding: 24px;">
+            <div>
+                <div class="logo-area" style="margin-bottom: 30px;">
+                    <h2 style="font-size: 18px; margin: 0; color: #fff;"><%= (typeof firstName !== 'undefined') ? firstName : '' %> <%= (typeof lastName !== 'undefined') ? lastName : '' %></h2>
+                    <p style="font-size: 11px; color: #94a3b8; letter-spacing: 1px; margin-top: 4px;">PHOTOGRAPHY</p>
+                </div>
+                <nav class="menu" style="display: flex; flex-direction: column; gap: 8px;">
+                    <a href="/dashboard" style="color: #94a3b8; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 13px;"><i class="fa-solid fa-border-all"></i> Dashboard</a>
+                    <a href="/portfolio"><i class="fa-regular fa-image"></i> Portfolio</a>
+                    <a href="/galleries" style="color: #f59e0b; background: rgba(245,158,11,0.1); text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;"><i class="fa-regular fa-images"></i> Galleries</a>
+                    <a href="/clients" style="color: #94a3b8; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 13px;"><i class="fa-regular fa-user"></i> Clients</a>
+                </nav>
+            </div>
+            <div class="sidebar-footer">
+                <a href="/logout" style="color: #ef4444; text-decoration: none; font-size: 13px;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Выйти</a>
+            </div>
+        </aside>
+
+        <main class="main-content" style="flex: 1; display: flex; flex-direction: column;">
+            <header class="top-header" style="padding: 20px 32px; background: #161b22; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <a href="/galleries" style="color: #94a3b8; text-decoration: none; font-size: 13px;"><i class="fa-solid fa-arrow-left"></i> Все проекты</a>
+                    <h1 style="font-size: 18px; color: #fff; margin: 0;"><%= (typeof gallery !== 'undefined' && gallery.title) ? gallery.title : 'Без названия' %></h1>
+                </div>
+                <div style="font-size: 12px; color: #94a3b8;">
+                    <% if (typeof gallery !== 'undefined' && gallery.access_expires_at) { %>
+                        Хранится до <%= new Date(gallery.access_expires_at).toLocaleDateString() %> • 
+                    <% } %>
+                    <%= (typeof photos !== 'undefined') ? photos.length : 0 %> файлов
+                </div>
+            </header>
+
+            <!-- Основные вкладки проекта -->
+            <div class="project-tabs" style="background: #161b22; padding: 0 32px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; gap: 24px;">
+                <button onclick="switchTab('project')" id="tab-btn-project" style="background: none; border: none; padding: 14px 0; color: #f59e0b; border-bottom: 2px solid #f59e0b; cursor: pointer; font-size: 13px; font-weight: 600;"><i class="fa-regular fa-folder"></i> Проект</button>
+                <button onclick="switchTab('portfolio')" id="tab-btn-portfolio" style="background: none; border: none; padding: 14px 0; color: #94a3b8; border-bottom: 2px solid transparent; cursor: pointer; font-size: 13px;"><i class="fa-solid fa-handshake"></i> Портфолио (<%= photos.filter(p => p.is_portfolio).length %>)</button>
+                <button onclick="switchTab('retouch')" id="tab-btn-retouch" style="background: none; border: none; padding: 14px 0; color: #94a3b8; border-bottom: 2px solid transparent; cursor: pointer; font-size: 13px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Глубокая ретушь (<%= photos.filter(p => p.is_deep_retouch).length %>)</button>
+                <button onclick="switchTab('review')" id="tab-btn-review" style="background: none; border: none; padding: 14px 0; color: #94a3b8; border-bottom: 2px solid transparent; cursor: pointer; font-size: 13px;"><i class="fa-regular fa-star"></i> Отзыв</button>
+                <button onclick="switchTab('design')" id="tab-btn-design" style="background: none; border: none; padding: 14px 0; color: #94a3b8; border-bottom: 2px solid transparent; cursor: pointer; font-size: 13px;"><i class="fa-solid fa-paintbrush"></i> Дизайн и обложка</button>
+            </div>
+
+            <div class="content-body" style="padding: 32px; flex: 1;">
+                
+                <!-- ВКЛАДКА 1: ПРОЕКТ -->
+                <div id="tab-project" class="tab-content active">
+                    <form action="/galleries/<%= gallery.gallery_id %>/upload" method="POST" enctype="multipart/form-data" id="upload-form" style="margin-bottom: 30px;">
+                        <div id="drop-zone" style="border: 2px dashed rgba(245, 158, 11, 0.4); background: #161b22; padding: 30px; border-radius: 12px; text-align: center; cursor: pointer; transition: 0.2s;">
+                            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 36px; color: #f59e0b; margin-bottom: 10px;"></i>
+                            <h3 style="color: #fff; font-size: 14px; margin-bottom: 4px;">Перетащите фотографии сюда или нажмите для выбора</h3>
+                            <p style="color: #64748b; font-size: 11px; margin-bottom: 14px;">Можно выбрать сразу несколько файлов (JPEG, PNG)</p>
+                            <input type="file" name="photos" id="file-input" multiple accept="image/png, image/jpeg" style="display: none;">
+                            <button type="button" id="browse-btn" style="padding: 8px 20px; background: #f59e0b; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; color: #0f131a; font-size: 12px;">Выбрать файлы</button>
+                        </div>
+                    </form>
+
+                    <h3 style="color: #fff; font-size: 14px; margin-bottom: 16px; font-weight: 500;">Файлы проекта (<%= photos.length %>)</h3>
+                    <div class="galleries-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+                        <% if (typeof photos === 'undefined' || photos.length === 0) { %>
+                            <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b; background: #161b22; border-radius: 12px;">
+                                <i class="fa-regular fa-image" style="font-size: 32px; margin-bottom: 10px; color: #475569;"></i>
+                                <p style="font-size: 13px;">В этой галерее пока нет фотографий.</p>
+                            </div>
+                        <% } else { %>
+                            <% photos.forEach(photo => { %>
+                                <div class="gallery-card" style="background: #161b22; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); position: relative;">
+                                    <div style="height: 160px; overflow: hidden; position: relative;">
+                                        <img src="<%= photo.file_url %>" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                        <a href="/galleries/<%= gallery.gallery_id %>/set-cover/<%= photo.photo_id %>" title="Сделать обложкой" style="position: absolute; top: 8px; right: 8px; background: rgba(15, 19, 26, 0.7); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                                            <% if (gallery.cover_photo_id === photo.photo_id) { %>
+                                                <i class="fa-solid fa-star" style="color: #f59e0b; font-size: 14px;"></i>
+                                            <% } else { %>
+                                                <i class="fa-regular fa-star" style="color: #94a3b8; font-size: 14px;"></i>
+                                            <% } %>
+                                        </a>
+                                    </div>
+                                    <div style="padding: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                        <span style="font-size: 11px; color: #94a3b8;">Фото #<%= photo.photo_id %></span>
+                                        <form action="/galleries/<%= gallery.gallery_id %>/photo/<%= photo.photo_id %>/delete" method="POST" style="margin: 0;">
+                                            <button type="submit" title="Удалить фото" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 4px;"><i class="fa-solid fa-trash-can"></i></button>
+                                        </form>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- ВКЛАДКА 2: ПОРТФОЛИО -->
+                <div id="tab-portfolio" class="tab-content">
+                    <h3 style="color: #fff; font-size: 15px; margin-bottom: 8px;"><i class="fa-solid fa-handshake" style="color: #10b981;"></i> Фотографии для портфолио</h3>
+                    <p style="color: #94a3b8; font-size: 12px; margin-bottom: 24px;">Снимки, которые клиент разрешил использовать в портфолио.</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <% const portfolioPhotos = photos.filter(p => p.is_portfolio); %>
+                        <% if (portfolioPhotos.length === 0) { %>
+                            <p style="color: #64748b; font-size: 13px;">Клиент еще не отметил фотографии для портфолио.</p>
+                        <% } else { %>
+                            <% portfolioPhotos.forEach(photo => { %>
+                                <div style="display: flex; background: #161b22; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); padding: 16px; gap: 20px; align-items: center; max-width: 800px;">
+                                    <div style="width: 180px; height: 120px; border-radius: 8px; overflow: hidden; flex-shrink: 0;">
+                                        <img src="<%= photo.file_url %>" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                    </div>
+                                    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+                                        <span style="font-size: 12px; color: #10b981; font-weight: 600;"><i class="fa-solid fa-handshake"></i> Разрешено для портфолио</span>
+                                        <div style="background: #0f131a; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); font-size: 12px; color: #cbd5e1;">
+                                            <strong>Комментарий клиента:</strong> <%= photo.comment && photo.comment.trim() !== '' ? photo.comment : 'Комментариев нет' %>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- ВКЛАДКА 3: ГЛУБОКАЯ РЕТУШЬ -->
+                <div id="tab-retouch" class="tab-content">
+                    <h3 style="color: #fff; font-size: 15px; margin-bottom: 8px;"><i class="fa-solid fa-wand-magic-sparkles" style="color: #3b82f6;"></i> Запросы на глубокую ретушь</h3>
+                    <p style="color: #94a3b8; font-size: 12px; margin-bottom: 24px;">Кадры, отправленные клиентом на ретушь, с его пожеланиями.</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <% const retouchPhotos = photos.filter(p => p.is_deep_retouch); %>
+                        <% if (retouchPhotos.length === 0) { %>
+                            <p style="color: #64748b; font-size: 13px;">Пока нет запросов на глубокую ретушь.</p>
+                        <% } else { %>
+                            <% retouchPhotos.forEach(photo => { %>
+                                <div style="display: flex; background: #161b22; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); padding: 16px; gap: 20px; align-items: center; max-width: 800px;">
+                                    <div style="width: 180px; height: 120px; border-radius: 8px; overflow: hidden; flex-shrink: 0;">
+                                        <img src="<%= photo.file_url %>" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                    </div>
+                                    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+                                        <span style="font-size: 12px; color: #3b82f6; font-weight: 600;"><i class="fa-solid fa-wand-magic-sparkles"></i> Запрос на ретушь</span>
+                                        <div style="background: #0f131a; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); font-size: 12px; color: #cbd5e1;">
+                                            <strong>Комментарий клиента:</strong> <%= photo.comment && photo.comment.trim() !== '' ? photo.comment : 'Комментариев нет' %>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- ВКЛАДКА 4: ОТЗЫВ О ГАЛЕРЕЕ -->
+                <div id="tab-review" class="tab-content">
+                    <h3 style="color: #fff; font-size: 15px; margin-bottom: 8px;"><i class="fa-regular fa-star" style="color: #f59e0b;"></i> Отзыв о проекте</h3>
+                    <p style="color: #94a3b8; font-size: 12px; margin-bottom: 24px;">Общий отзыв и впечатление клиента от всей галереи.</p>
+
+                    <% if (typeof review !== 'undefined' && review && review.comment) { %>
+                        <div style="background: #161b22; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); padding: 24px; max-width: 700px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #f59e0b; color: #0f131a; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                                        <%= review.first_name ? review.first_name[0] : 'К' %>
+                                    </div>
+                                    <div>
+                                        <h4 style="margin: 0; font-size: 14px; color: #fff; font-weight: 600;"><%= review.first_name %> <%= review.last_name %></h4>
+                                        <span style="font-size: 11px; color: #64748b;"><%= review.email %></span>
+                                    </div>
+                                </div>
+                                <div style="color: #f59e0b; font-size: 14px;">
+                                    <% for(let i = 0; i < (review.rating || 5); i++) { %>
+                                        <i class="fa-solid fa-star"></i>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <div style="background: #0f131a; padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); font-size: 13px; color: #e2e8f0; line-height: 1.6;">
+                                "<%= review.comment %>"
+                            </div>
+                        </div>
+                    <% } else { %>
+                        <div style="text-align: center; padding: 50px; background: #161b22; border-radius: 12px; max-width: 700px; border: 1px solid rgba(255,255,255,0.05);">
+                            <i class="fa-regular fa-comment-dots" style="font-size: 36px; color: #475569; margin-bottom: 12px;"></i>
+                            <p style="color: #94a3b8; font-size: 13px; margin: 0;">Клиент пока не оставил общий отзыв к этой галерее.</p>
+                        </div>
+                    <% } %>
+                </div>
+
+                <!-- ВКЛАДКА 5: ДИЗАЙН И ОБЛОЖКА -->
+                <div id="tab-design" class="tab-content">
+                    <h2 style="font-size: 16px; color: #fff; margin-bottom: 6px;">Дизайн проекта</h2>
+                    <p style="font-size: 12px; color: #94a3b8; margin-bottom: 24px;">Настройка внешнего вида обложки для клиентов.</p>
+
+                    <form action="/galleries/<%= gallery.gallery_id %>/update-design" method="POST">
+                        <div style="display: flex; gap: 20px;">
+                            <label style="cursor: pointer; text-align: center;">
+                                <div style="width: 150px; height: 95px; background: #161b22; border: 2px solid <%= (gallery.cover_layout === 'horizontal' || !gallery.cover_layout) ? '#f59e0b' : 'rgba(255,255,255,0.1)' %>; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px;">
+                                    <i class="fa-regular fa-image" style="font-size: 24px; color: #94a3b8;"></i>
+                                </div>
+                                <input type="radio" name="cover_layout" value="horizontal" <%= (gallery.cover_layout === 'horizontal' || !gallery.cover_layout) ? 'checked' : '' %> onchange="this.form.submit()"> Горизонтальное
+                            </label>
+                            <label style="cursor: pointer; text-align: center;">
+                                <div style="width: 150px; height: 95px; background: #161b22; border: 2px solid <%= gallery.cover_layout === 'vertical' ? '#f59e0b' : 'rgba(255,255,255,0.1)' %>; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px;">
+                                    <i class="fa-regular fa-square" style="font-size: 24px; color: #94a3b8;"></i>
+                                </div>
+                                <input type="radio" name="cover_layout" value="vertical" <%= gallery.cover_layout === 'vertical' ? 'checked' : '' %> onchange="this.form.submit()"> Вертикальное
+                            </label>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.project-tabs button').forEach(btn => {
+                btn.style.color = '#94a3b8';
+                btn.style.borderBottomColor = 'transparent';
+                btn.style.fontWeight = '400';
+            });
+            const activeContent = document.getElementById('tab-' + tabName);
+            if (activeContent) activeContent.classList.add('active');
+            const activeBtn = document.getElementById('tab-btn-' + tabName);
+            if (activeBtn) {
+                activeBtn.style.color = '#f59e0b';
+                activeBtn.style.borderBottomColor = '#f59e0b';
+                activeBtn.style.fontWeight = '600';
+            }
+            const url = new URL(window.location);
+            url.searchParams.set('tab', tabName);
+            window.history.pushState({}, '', url);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get('tab');
+            if (tab) switchTab(tab);
+
+            const fileInput = document.getElementById('file-input');
+            const browseBtn = document.getElementById('browse-btn');
+            const dropZone = document.getElementById('drop-zone');
+            const uploadForm = document.getElementById('upload-form');
+
+            if (browseBtn && fileInput) {
+                browseBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    fileInput.click();
+                });
+            }
+            if (dropZone && fileInput) {
+                dropZone.addEventListener('click', () => {
+                    fileInput.click();
+                });
+            }
+            if (fileInput && uploadForm) {
+                fileInput.addEventListener('change', () => {
+                    if (fileInput.files.length > 0) {
+                        uploadForm.submit();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

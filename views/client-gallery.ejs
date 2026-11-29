@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= gallery.title %> — FramesBetween</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .comment-drawer {
+            display: none; position: fixed; bottom: 30px; right: 30px; width: 380px;
+            background: #161b22; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden;
+        }
+        .comment-drawer.active { display: block; }
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 1001; align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .photo-card {
+            position: relative; border-radius: 14px; overflow: hidden; background: #0b0f15;
+            border: 1px solid rgba(255,255,255,0.06); transition: 0.2s; height: 280px;
+        }
+        .photo-card:hover { border-color: rgba(245,158,11,0.4); }
+    </style>
+</head>
+<body style="background: #0f131a; color: #fff; font-family: 'Montserrat', sans-serif; margin: 0; min-height: 100vh; overflow-y: auto; display: flex; flex-direction: column;">
+
+    <!-- Верхняя шапка -->
+    <header style="position: fixed; top: 0; left: 0; width: 100%; height: 74px; box-sizing: border-box; padding: 0 40px; background: #161b22; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; z-index: 1000;">
+        <div style="display: flex; align-items: center; gap: 40px;">
+            <h2 style="font-size: 18px; margin: 0; color: #f59e0b; font-weight: 700;">Frames<span style="color: #fff;">Between</span></h2>
+            <div style="position: relative; width: 380px;">
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 13px;"></i>
+                <input type="text" placeholder="Поиск по галереям..." style="width: 100%; background: #0b0f15; border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 10px 14px 10px 40px; color: #fff; font-size: 13px; font-family: inherit; outline: none; box-sizing: border-box;">
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div style="position: relative; cursor: pointer; color: #94a3b8; font-size: 16px;">
+                <i class="fa-regular fa-bell"></i>
+                <span style="position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; background: #ef4444; border-radius: 50%;"></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; background: #0b0f15; padding: 6px 14px 6px 6px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.06);">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: #3b82f6; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px;">
+                    <%= firstName ? firstName[0] : 'А' %>
+                </div>
+                <span style="font-size: 13px; color: #e2e8f0; font-weight: 500;"><%= firstName %> <%= lastName %></span>
+                <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #64748b;"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контент галереи -->
+    <main style="padding: 40px; max-width: 1400px; margin: 94px auto 0 auto; width: 100%; box-sizing: border-box; flex: 1;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <a href="/client/galleries" style="color: #94a3b8; text-decoration: none; font-size: 13px; display: flex; align-items: center; gap: 8px; font-weight: 500;">
+                <i class="fa-solid fa-arrow-left"></i> Назад к галереям
+            </a>
+            <div style="background: #161b22; border: 1px solid rgba(255,255,255,0.08); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #fff;">
+                <i class="fa-solid fa-lock" style="color: #94a3b8;"></i> Приватная галерея
+            </div>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+            <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px 0;"><%= gallery.title %></h1>
+            <div style="display: flex; align-items: center; gap: 16px; font-size: 13px; color: #94a3b8;">
+                <span><i class="fa-regular fa-image" style="margin-right: 6px;"></i> <%= photos.length %> фото</span>
+                <span>•</span>
+                <span><i class="fa-regular fa-calendar" style="margin-right: 6px;"></i> <%= gallery.access_expires_at ? new Date(gallery.access_expires_at).toLocaleDateString() : 'Бессрочно' %></span>
+            </div>
+        </div>
+
+        <!-- Сетка фотографий: все элементы управления поверх изображений -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px; margin-bottom: 60px;">
+            <% if (photos.length === 0) { %>
+                <div style="grid-column: 1 / -1; text-align: center; padding: 60px; background: #161b22; border-radius: 12px;">
+                    <p style="color: #94a3b8; font-size: 13px;">В этой галерее пока нет фотографий.</p>
+                </div>
+            <% } else { %>
+                <% photos.forEach(photo => { %>
+                    <div class="photo-card">
+                        <!-- Само изображение на всю карточку -->
+                        <img src="<%= photo.file_url %>" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                        
+                        <!-- Кнопка скачивания (справа вверху) -->
+                        <button onclick="openDownloadModal('<%= photo.file_url %>')" title="Скачать" style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; z-index: 10;">
+                            <i class="fa-solid fa-download" style="font-size: 13px;"></i>
+                        </button>
+
+                        <!-- Иконки флагов: палочка (ретушь) и рукопожатие (портфолио) слева вверху -->
+                        <form action="/client/galleries/<%= gallery.gallery_id %>/photo/<%= photo.photo_id %>/toggle" method="POST" style="position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; align-items: center; margin: 0; z-index: 10;">
+                            <button type="submit" name="action_type" value="retouch" title="Глубокая ретушь" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; color: <%= photo.is_deep_retouch ? '#3b82f6' : '#fff' %>;">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </button>
+                            <button type="submit" name="action_type" value="portfolio" title="Разрешить для портфолио" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; color: <%= photo.is_portfolio ? '#10b981' : '#fff' %>;">
+                                <i class="fa-solid fa-handshake"></i>
+                            </button>
+                        </form>
+
+                        <!-- Номер фото (справа внизу поверх фото) -->
+                        <span style="position: absolute; bottom: 65px; right: 12px; font-size: 11px; color: #fff; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); padding: 3px 8px; border-radius: 10px; z-index: 10;">Фото #<%= photo.photo_id %></span>
+
+                        <!-- Инпут для комментария прямо поверх нижней части превью (оверлей) -->
+                        <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 12px; background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.4)); backdrop-filter: blur(4px); box-sizing: border-box; z-index: 10;">
+                            <form action="/client/galleries/<%= gallery.gallery_id %>/photo/<%= photo.photo_id %>/comment" method="POST" style="margin: 0;">
+                                <input type="text" name="comment" value="<%= photo.comment || '' %>" placeholder="Комментарий к кадру..." onchange="this.form.submit()" style="background: rgba(15, 19, 26, 0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: #fff; padding: 8px 12px; font-size: 12px; width: 100%; box-sizing: border-box; font-family: inherit; outline: none;">
+                            </form>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+    </main>
+
+    <!-- Плавающая кнопка оставления общего комментария (справа внизу) -->
+    <div style="position: fixed; bottom: 30px; right: 40px; z-index: 100;">
+        <button onclick="toggleCommentDrawer()" style="width: 52px; height: 52px; border-radius: 50%; background: #f59e0b; border: none; color: #0f131a; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4); transition: 0.2s;" title="Оставить комментарий">
+            <i class="fa-regular fa-comment-dots"></i>
+        </button>
+    </div>
+
+    <!-- Выдвижное окно комментария -->
+    <div id="commentDrawer" class="comment-drawer">
+        <div style="padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #fff;">Ваш комментарий</h3>
+            <button onclick="toggleCommentDrawer()" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 16px;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form action="/client/galleries/<%= gallery.gallery_id %>/update-review" method="POST" style="padding: 20px;">
+            <textarea name="gallery_comment" rows="5" placeholder="Напишите свой комментарий..." style="width: 100%; background: #0b0f15; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #fff; padding: 12px; font-size: 13px; font-family: inherit; resize: none; box-sizing: border-box; margin-bottom: 14px; outline: none;"><%= gallery.gallery_comment || '' %></textarea>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 11px; color: #64748b;">0/500</span>
+                <button type="submit" style="background: #f59e0b; color: #0f131a; border: none; border-radius: 8px; padding: 10px 20px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-paper-plane" style="font-size: 11px;"></i> Отправить
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Модальное окно скачивания -->
+    <div id="downloadModal" class="modal-overlay">
+        <div style="background: #161b22; padding: 30px; border-radius: 16px; width: 100%; max-width: 400px; border: 1px solid rgba(255,255,255,0.1); text-align: center; box-sizing: border-box;">
+            <h3 style="color: #fff; font-size: 16px; margin-top: 0; margin-bottom: 8px;">Выберите качество</h3>
+            <p style="color: #94a3b8; font-size: 12px; margin-bottom: 20px;">В каком формате вы хотите скачать файл?</p>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                <a id="downloadOriginal" href="#" download style="display: block; padding: 12px; background: #f59e0b; color: #0f131a; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 13px;">Полное качество (Оригинал)</a>
+                <a id="downloadWeb" href="#" download style="display: block; padding: 12px; background: rgba(255,255,255,0.05); color: #fff; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 13px; border: 1px solid rgba(255,255,255,0.1);">Для соцсетей (Урезанное)</a>
+            </div>
+            <button type="button" onclick="closeDownloadModal()" style="padding: 8px 16px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 12px;">Отмена</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleCommentDrawer() {
+            document.getElementById('commentDrawer').classList.toggle('active');
+        }
+        function openDownloadModal(fileUrl) {
+            document.getElementById('downloadOriginal').href = fileUrl;
+            document.getElementById('downloadWeb').href = fileUrl;
+            document.getElementById('downloadModal').classList.add('active');
+        }
+        function closeDownloadModal() {
+            document.getElementById('downloadModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>

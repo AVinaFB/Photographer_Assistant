@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frames/Between — <%= [lastName, firstName].filter(Boolean).join(' ') %></title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="fb-dash-body">
+    <div class="fb-dash-shell">
+        <aside class="fb-dash-sidebar">
+            <div class="fb-dash-logo">
+                <div class="fb-dash-logo-title">
+                    <span class="fb-logo-orange">Frames</span><span class="fb-logo-white">/Between</span>
+                </div>
+                <div class="fb-dash-logo-sub">Веб-сайт для фотографов</div>
+            </div>
+
+            <nav class="fb-dash-menu">
+                <a href="/dashboard" class="fb-dash-link is-active">
+                    <span class="fb-dash-badge">FB</span>
+                    <span>FramesBeetwen</span>
+                </a>
+                <a href="/portfolio" class="fb-dash-link">
+                    <i class="fa-regular fa-image"></i>
+                    <span>Портфолио</span>
+                </a>
+                <a href="#" class="fb-dash-link">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>Календарь</span>
+                </a>
+                <a href="/clients" class="fb-dash-link">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Клиенты</span>
+                </a>
+                <a href="/galleries" class="fb-dash-link">
+                    <i class="fa-regular fa-images"></i>
+                    <span>Галереи</span>
+                </a>
+                <a href="#" class="fb-dash-link">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Аналитика</span>
+                </a>
+                <a href="#" class="fb-dash-link">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Настройки</span>
+                </a>
+            </nav>
+
+            <div class="fb-dash-role">
+                Фотограф
+            </div>
+        </aside>
+
+        <div class="fb-dash-main">
+            <header class="fb-dash-header">
+                <div class="fb-dash-user-wrap">
+                    <span class="fb-dash-user-name"><%= [lastName, firstName].filter(Boolean).join(' ') %></span>
+                    <a href="/logout" class="fb-dash-logout" title="Выйти из аккаунта">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                </div>
+            </header>
+
+            <main class="fb-dash-content">
+                <div class="fb-dash-left">
+                    <h1 class="fb-dash-greeting">
+                        Добро пожаловать,<br>
+                        <%= [lastName, firstName].filter(Boolean).join(' ') %>!
+                    </h1>
+
+                    <div class="fb-dash-beta-box">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Beta</span>
+                    </div>
+
+                    <div class="fb-dash-note-box">
+                        <p class="fb-dash-note-text">
+                            Дорогой друг! Тебя приветствует разработчик FramesBetween. Надеюсь, что в 2027 году нас ожидает запуск нашего веб-сайта и его последующее развитие.
+                        </p>
+                        <p class="fb-dash-note-sign">До встречи в новой версии!</p>
+                    </div>
+                </div>
+
+                <div class="fb-dash-right">
+                    <div class="fb-dash-photo-frame">
+                        <% if (typeof heroImage !== 'undefined' && heroImage) { %>
+                            <img src="<%= heroImage %>" alt="<%= [lastName, firstName].filter(Boolean).join(' ') %>">
+                        <% } %>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

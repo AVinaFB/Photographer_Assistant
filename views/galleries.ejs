@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galleries - <%= firstName %> <%= lastName %></title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <h2><%= firstName %> <%= lastName %></h2>
+                <p>PHOTOGRAPHY</p>
+            </div>
+            <nav class="menu">
+                <a href="/dashboard"><i class="fa-solid fa-border-all"></i> Dashboard</a>
+                <a href="/portfolio" onclick="window.location.href='/portfolio'; return false;"><i class="fa-regular fa-image"></i> Portfolio</a>
+                <a href="#"><i class="fa-regular fa-calendar"></i> Calendar</a>
+                <a href="/clients"><i class="fa-regular fa-user"></i> Clients</a>
+                <a href="/galleries" class="active"><i class="fa-regular fa-images"></i> Galleries</a>
+                <a href="#"><i class="fa-solid fa-chart-simple"></i> Analytics</a>
+                <a href="#"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <h3><%= firstName %> <%= lastName %></h3>
+                <p>PHOTOGRAPHY</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <h1>GALLERIES - CLIENT DELIVERABLES</h1>
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search">
+                </div>
+                <div class="user-profile">
+                    <i class="fa-regular fa-bell"></i>
+                    <div class="user-info">
+                        <img src="https://i.pravatar.cc/150?img=47" alt="Avatar">
+                        <span><%= firstName %> <%= lastName %></span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <a href="/logout" class="logout-btn" title="Выйти из аккаунта">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                </div>
+            </header>
+
+            <div class="galleries-layout">
+                <div class="galleries-main">
+                    <div class="galleries-grid">
+                        <% if (galleries.length === 0) { %>
+                            <p style="color: #888; grid-column: 1 / -1; padding: 20px;">У вас пока нет галерей. Создайте первую!</p>
+                        <% } else { %>
+                            <% galleries.forEach(gallery => { %>
+                                <div class="gallery-card" style="background: #161b22; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05);">
+                                    <div style="height: 160px; overflow: hidden; position: relative;">
+                                        <img src="<%= gallery.cover_photo || 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=500&q=80' %>" alt="Cover" style="width: 100%; height: 100%; object-fit: cover;">
+                                    </div>
+                                    <div class="gallery-card-content" style="padding: 16px;">
+                                        <h4 style="color: #fff; font-size: 14px; margin-bottom: 12px;"><%= gallery.title %></h4>
+                                        
+                                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                                            <span class="badge badge-<%= gallery.status %>" style="margin-right: auto;"><%= gallery.status.toUpperCase() %></span>
+                                            
+                                            <div style="display: flex; gap: 14px; align-items: center;">
+                                                <a href="/galleries/<%= gallery.gallery_id %>/edit" title="Открыть проект" style="color: #94a3b8; font-size: 16px; transition: 0.2s;" onmouseover="this.style.color='#f59e0b'" onmouseout="this.style.color='#94a3b8'">
+                                                    <i class="fa-solid fa-folder-open"></i>
+                                                </a>
+                                                <button type="button" onclick="openEditModal('<%= gallery.gallery_id %>', '<%= gallery.title %>', '<%= gallery.access_expires_at ? gallery.access_expires_at.toISOString().split('T')[0] : '' %>')" title="Редактировать" style="background: none; border: none; color: #94a3b8; font-size: 16px; cursor: pointer; padding: 0; transition: 0.2s;" onmouseover="this.style.color='#f59e0b'" onmouseout="this.style.color='#94a3b8'">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </button>
+                                                <form action="/galleries/<%= gallery.gallery_id %>/delete" method="POST" style="margin: 0; display: inline;">
+                                                    <button type="submit" title="Удалить" style="background: none; border: none; color: #94a3b8; font-size: 16px; cursor: pointer; padding: 0; transition: 0.2s;" onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#94a3b8'">
+                                                        <i class="fa-solid fa-trash-can"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        <% } %>
+                    </div>
+                </div>
+
+                <div class="galleries-sidebar">
+                    <div class="card">
+                        <h2>GALLERY MANAGEMENT</h2>
+                        <div class="management-buttons">
+                            <button class="btn-teal" onclick="openModal()">CREATE NEW GALLERY</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно создания галереи -->
+    <div id="createGalleryModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000;">
+        <div class="modal-content" style="background: #161b22; border: 1px solid rgba(255,255,255,0.08); padding: 30px; border-radius: 12px; width: 100%; max-width: 450px; color: #fff;">
+            <span class="close-btn" onclick="closeModal()" style="float: right; cursor: pointer; font-size: 20px; color: #94a3b8;">&times;</span>
+            <h2 style="font-size: 18px; margin-bottom: 20px;">СОЗДАТЬ НОВУЮ ГАЛЕРЕЮ</h2>
+            
+            <form action="/galleries/create" method="POST">
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">Название галереи</label>
+                    <input type="text" name="title" required placeholder="Например: Wedding Serenity" style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+                </div>
+                
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">Дата съёмки</label>
+                    <input type="date" name="shoot_date" required style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+                </div>
+
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">Дата окончания хранения</label>
+                    <input type="date" name="expiry_date" required style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+                </div>
+
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">Email заказчика</label>
+                    <input type="email" name="client_email" required placeholder="client@example.com" style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+                    <small style="color: #64748b; font-size: 10px;">Если клиент не найден, запись создастся автоматически.</small>
+                </div>
+
+                <button type="submit" class="btn-teal" style="width: 100%; padding: 12px; background: #f59e0b; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; color: #0f131a;">ДАЛЕЕ: ЗАГРУЗКА ФОТО</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования галереи -->
+    <div id="editGalleryModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000;">
+        <div class="modal-content" style="background: #161b22; border: 1px solid rgba(255,255,255,0.08); padding: 30px; border-radius: 12px; width: 100%; max-width: 450px; color: #fff;">
+            <span class="close-btn" onclick="closeEditModal()" style="float: right; cursor: pointer; font-size: 20px; color: #94a3b8;">&times;</span>
+            <h2 style="font-size: 18px; margin-bottom: 20px;">РЕДАКТИРОВАТЬ ГАЛЕРЕЮ</h2>
+            
+            <form id="editForm" method="POST">
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">Название галереи</label>
+                    <input type="text" id="edit-title" name="title" required style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+                </div>
+
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">Дата окончания хранения</label>
+                    <input type="date" id="edit-expiry" name="expiry_date" required style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+                </div>
+
+                <button type="submit" style="width: 100%; padding: 12px; background: #f59e0b; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; color: #0f131a;">СОХРАНИТЬ ИЗМЕНЕНИЯ</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal() { document.getElementById('createGalleryModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('createGalleryModal').style.display = 'none'; }
+
+        function openEditModal(id, title, expiryDate) {
+            document.getElementById('editForm').action = '/galleries/' + id + '/update';
+            document.getElementById('edit-title').value = title;
+            document.getElementById('edit-expiry').value = expiryDate;
+            document.getElementById('editGalleryModal').style.display = 'flex';
+        }
+        function closeEditModal() {
+            document.getElementById('editGalleryModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

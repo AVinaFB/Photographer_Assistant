@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портфолио — <%= [lastName, firstName].filter(Boolean).join(' ') %></title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="fb-dash-body">
+    <div class="fb-dash-shell">
+        <aside class="fb-dash-sidebar">
+            <div class="fb-dash-logo">
+                <div class="fb-dash-logo-title">
+                    <span class="fb-logo-orange">Frames</span><span class="fb-logo-white">/Between</span>
+                </div>
+                <div class="fb-dash-logo-sub">Веб-сайт для фотографов</div>
+            </div>
+
+            <nav class="fb-dash-menu">
+                <a href="/dashboard" class="fb-dash-link">
+                    <span class="fb-dash-badge">FB</span>
+                    <span>FramesBeetwen</span>
+                </a>
+                <a href="/portfolio" class="fb-dash-link is-active">
+                    <i class="fa-regular fa-image"></i>
+                    <span>Портфолио</span>
+                </a>
+                <a href="#" class="fb-dash-link">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>Календарь</span>
+                </a>
+                <a href="/clients" class="fb-dash-link">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Клиенты</span>
+                </a>
+                <a href="/galleries" class="fb-dash-link">
+                    <i class="fa-regular fa-images"></i>
+                    <span>Галереи</span>
+                </a>
+                <a href="#" class="fb-dash-link">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Аналитика</span>
+                </a>
+                <a href="#" class="fb-dash-link">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Настройки</span>
+                </a>
+            </nav>
+
+            <div class="fb-dash-role">
+                Фотограф
+            </div>
+        </aside>
+
+        <div class="fb-dash-main">
+            <header class="fb-dash-header">
+                <div class="fb-dash-user-wrap">
+                    <span class="fb-dash-user-name"><%= [lastName, firstName].filter(Boolean).join(' ') %></span>
+                    <a href="/logout" class="fb-dash-logout" title="Выйти из аккаунта">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                </div>
+            </header>
+
+            <main style="padding: 32px 40px; flex: 1;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 28px;">
+                    <input type="text"
+                           id="portfolioSearchInput"
+                           placeholder="Введите название портфолио"
+                           oninput="filterPortfolioCards()"
+                           style="flex: 1; padding: 12px 18px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); background: #181c20; color: #fff; font-family: 'Montserrat', sans-serif; font-size: 13px; outline: none;">
+                    <button type="button"
+                            onclick="openModal()"
+                            style="background: #eab308; color: #121212; border: none; padding: 12px 24px; border-radius: 10px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;">
+                        Создать
+                    </button>
+                </div>
+
+                <div id="portfolioGrid" style="display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); gap: 24px;">
+                    <% if (typeof portfolioItems === 'undefined' || portfolioItems.length === 0) { %>
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 60px; background: #181c20; border-radius: 14px; border: 1px solid rgba(255,255,255,0.06); color: #8b949e; font-size: 13px;">
+                            В портфолио пока нет проектов.
+                        </div>
+                    <% } else { %>
+                        <% portfolioItems.forEach(item => { %>
+                            <div class="portfolio-item-card"
+                                 data-title="<%= (item.title || '').toLowerCase() %>"
+                                 style="position: relative; border-radius: 16px; overflow: hidden; height: 220px; background: #181c20; border: 1px solid rgba(255,255,255,0.06);">
+                                <div onclick="window.location.href='/portfolio/<%= item.portfolio_id %>'"
+                                     style="width: 100%; height: 100%; cursor: pointer; position: relative;">
+                                    <% if (item.image_url) { %>
+                                        <img src="<%= item.image_url %>"
+                                             alt="<%= item.title %>"
+                                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                    <% } %>
+                                    <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.72) 100%); display: flex; align-items: flex-end; justify-content: center; padding: 18px;">
+                                        <span style="font-size: 16px; font-weight: 700; color: #fff; text-align: center;"><%= item.title %></span>
+                                    </div>
+                                </div>
+
+                                <div style="position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 2;">
+                                    <button type="button"
+                                            onclick="event.stopPropagation(); copyProjectLink('/p/<%= item.access_link %>')"
+                                            title="Скопировать ссылку"
+                                            style="width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(234,179,8,0.35); background: rgba(20,23,28,0.85); color: #eab308; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+                                        <i class="fa-solid fa-link" style="font-size: 12px;"></i>
+                                    </button>
+                                    <form action="/portfolio/<%= item.portfolio_id %>/delete" method="POST" style="margin: 0;">
+                                        <button type="submit"
+                                                title="Удалить"
+                                                style="width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(234,179,8,0.35); background: rgba(20,23,28,0.85); color: #eab308; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+                                            <i class="fa-regular fa-trash-can" style="font-size: 12px;"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="portfolioModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); justify-content: center; align-items: center; z-index: 1000; padding: 20px;">
+        <div style="background: #181c20; border: 1px solid rgba(255,255,255,0.08); padding: 28px; border-radius: 14px; width: 100%; max-width: 440px; color: #fff;">
+            <span onclick="closeModal()" style="float: right; cursor: pointer; font-size: 20px; color: #8b949e;">&times;</span>
+            <h2 style="font-size: 16px; margin-bottom: 18px; font-weight: 700;">Создать проект портфолио</h2>
+
+            <form action="/portfolio/create" method="POST" enctype="multipart/form-data">
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px;">Название проекта</label>
+                    <input type="text" name="title" required style="width: 100%; padding: 10px 12px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-family: 'Montserrat', sans-serif; font-size: 13px;">
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px;">Текст проекта (в начале или в конце)</label>
+                    <textarea name="description" rows="3" style="width: 100%; padding: 10px 12px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-family: 'Montserrat', sans-serif; font-size: 13px; resize: vertical;"></textarea>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px;">Обложка проекта</label>
+                    <input type="file" name="portfolio_image" accept="image/*" required style="width: 100%; color: #8b949e; font-size: 12px;">
+                </div>
+
+                <button type="submit" style="width: 100%; padding: 12px; background: #eab308; border: none; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 700; cursor: pointer; color: #121212; font-size: 13px;">
+                    Создать
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal() { document.getElementById('portfolioModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('portfolioModal').style.display = 'none'; }
+
+        function filterPortfolioCards() {
+            const q = document.getElementById('portfolioSearchInput').value.trim().toLowerCase();
+            document.querySelectorAll('.portfolio-item-card').forEach(card => {
+                const title = card.dataset.title || '';
+                card.style.display = title.includes(q) ? 'block' : 'none';
+            });
+        }
+
+        function copyProjectLink(path) {
+            navigator.clipboard.writeText(window.location.origin + path);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= project.title %> — <%= [lastName, firstName].filter(Boolean).join(' ') %></title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body.pf-preview-body {
+            margin: 0;
+            background: #0f131a;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: block;
+            height: auto;
+            overflow-x: hidden;
+        }
+        .pf-hero {
+            position: relative;
+            width: 100%;
+            height: 290px;
+            overflow: hidden;
+            background: #14171c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .pf-hero img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.55;
+        }
+        .pf-hero-inner {
+            position: relative;
+            z-index: 2;
+            padding: 0 24px;
+        }
+        .pf-hero-title {
+            font-size: 32px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .pf-hero-author {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f3f4f6;
+        }
+        .pf-back-edit {
+            position: absolute;
+            top: 18px;
+            right: 24px;
+            z-index: 3;
+            background: #eab308;
+            color: #121212;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 8px 16px;
+            border-radius: 10px;
+        }
+        .pf-hero-cta {
+            position: absolute;
+            right: 24px;
+            bottom: 16px;
+            z-index: 3;
+            background: #eab308;
+            color: #121212;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 7px 14px;
+            border-radius: 8px;
+        }
+        .pf-text-banner {
+            padding: 20px 36px 28px;
+            font-size: 16px;
+            font-weight: 400;
+            color: #f3f4f6;
+            white-space: pre-wrap;
+        }
+        .pf-preview-grid {
+            padding: 16px 36px 28px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(220px, 1fr));
+            gap: 18px;
+        }
+        .pf-preview-photo {
+            aspect-ratio: 4 / 3;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #181c20;
+        }
+        .pf-preview-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .pf-bottom-cta-wrap {
+            text-align: center;
+            padding: 16px 24px 28px;
+        }
+        .pf-bottom-cta {
+            display: inline-block;
+            background: #eab308;
+            color: #121212;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 8px 22px;
+            border-radius: 8px;
+        }
+        .pf-preview-footer {
+            text-align: center;
+            padding: 8px 24px 24px;
+            font-size: 11px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body class="pf-preview-body">
+    <%
+        const photos = (contents || []).filter(b => b.type === 'image');
+        const singleTextBlock = (contents || []).find(b => b.type === 'text') || null;
+        const textPos = singleTextBlock && singleTextBlock.position === 'end' ? 'end' : 'start';
+    %>
+
+    <section class="pf-hero">
+        <% if (project.image_url) { %>
+            <img src="<%= project.image_url %>" alt="<%= project.title %>">
+        <% } %>
+
+        <a href="/portfolio/<%= project.portfolio_id %>" class="pf-back-edit">
+            Вернутся к редактированию
+        </a>
+
+        <div class="pf-hero-inner">
+            <div class="pf-hero-title"><%= project.title %></div>
+            <div class="pf-hero-author"><%= [lastName, firstName].filter(Boolean).join(' ') %></div>
+        </div>
+
+        <a href="#booking-cta" class="pf-hero-cta">Хочу фотосессию!</a>
+    </section>
+
+    <% if (singleTextBlock && singleTextBlock.content_value && textPos === 'start') { %>
+        <div class="pf-text-banner"><%= singleTextBlock.content_value %></div>
+    <% } %>
+
+    <main class="pf-preview-grid">
+        <% photos.forEach(photo => { %>
+            <div class="pf-preview-photo">
+                <img src="<%= photo.content_value %>" alt="<%= project.title %>">
+            </div>
+        <% }) %>
+    </main>
+
+    <% if (singleTextBlock && singleTextBlock.content_value && textPos === 'end') { %>
+        <div class="pf-text-banner"><%= singleTextBlock.content_value %></div>
+    <% } %>
+
+    <div id="booking-cta" class="pf-bottom-cta-wrap">
+        <a href="/register" class="pf-bottom-cta">Хочу оставаить заявку и получить фотосессию!</a>
+    </div>
+
+    <footer class="pf-preview-footer">
+        FramesBeetwen
+    </footer>
+</body>
+</html>

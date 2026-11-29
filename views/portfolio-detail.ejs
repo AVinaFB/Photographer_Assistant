@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= project.title %> — <%= [lastName, firstName].filter(Boolean).join(' ') %></title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .pf-editor-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            background: #0f131a;
+        }
+        .pf-toolbar {
+            padding: 20px 32px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .pf-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .pf-btn-yellow {
+            background: #eab308;
+            color: #121212;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .pf-btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: #eab308;
+            color: #121212;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        .pf-btn-outline {
+            background: #181c20;
+            color: #eab308;
+            border: 1px solid rgba(234, 179, 8, 0.45);
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pf-grid {
+            padding: 16px 32px 48px;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(150px, 1fr));
+            gap: 16px;
+        }
+        .pf-tile {
+            aspect-ratio: 3 / 4;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #181c20;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .pf-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .pf-text-card {
+            aspect-ratio: 3 / 4;
+            border-radius: 8px;
+            background: #232629;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+            color: #d1d5db;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+        .pf-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        .pf-modal-box {
+            width: 100%;
+            max-width: 560px;
+            background: #181c20;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 24px;
+            color: #fff;
+        }
+        .pf-pos-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body class="fb-dash-body">
+    <%
+        const photos = (contents || []).filter(b => b.type === 'image');
+        const singleTextBlock = (contents || []).find(b => b.type === 'text') || null;
+        const textPos = singleTextBlock && singleTextBlock.position === 'end' ? 'end' : 'start';
+    %>
+
+    <div class="fb-dash-shell">
+        <aside class="fb-dash-sidebar">
+            <div class="fb-dash-logo">
+                <div class="fb-dash-logo-title">
+                    <span class="fb-logo-orange">Frames</span><span class="fb-logo-white">/Between</span>
+                </div>
+                <div class="fb-dash-logo-sub">Веб-сайт для фотографов</div>
+            </div>
+
+            <nav class="fb-dash-menu">
+                <a href="/dashboard" class="fb-dash-link">
+                    <span class="fb-dash-badge">FB</span>
+                    <span>FramesBeetwen</span>
+                </a>
+                <a href="/portfolio" class="fb-dash-link is-active">
+                    <i class="fa-regular fa-image"></i>
+                    <span>Портфолио</span>
+                </a>
+                <a href="#" class="fb-dash-link">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>Календарь</span>
+                </a>
+                <a href="/clients" class="fb-dash-link">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Клиенты</span>
+                </a>
+                <a href="/galleries" class="fb-dash-link">
+                    <i class="fa-regular fa-images"></i>
+                    <span>Галереи</span>
+                </a>
+                <a href="#" class="fb-dash-link">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Аналитика</span>
+                </a>
+                <a href="#" class="fb-dash-link">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Настройки</span>
+                </a>
+            </nav>
+
+            <div class="fb-dash-role">
+                Фотограф
+            </div>
+        </aside>
+
+        <div class="pf-editor-main">
+            <header class="fb-dash-header">
+                <div class="fb-dash-user-wrap">
+                    <span class="fb-dash-user-name"><%= [lastName, firstName].filter(Boolean).join(' ') %></span>
+                    <a href="/logout" class="fb-dash-logout" title="Выйти из аккаунта">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                </div>
+            </header>
+
+            <div class="pf-toolbar">
+                <div class="pf-toolbar-left">
+                    <button type="button" class="pf-btn-yellow" onclick="openTextModal()">
+                        Добавить текст
+                    </button>
+                    <button type="button" class="pf-btn-yellow" onclick="openPhotosModal()">
+                        Добавить изображение
+                    </button>
+                    <button type="button" class="pf-btn-icon" onclick="copyShareLink()" title="Скопировать ссылку">
+                        <i class="fa-solid fa-link"></i>
+                    </button>
+                    <form action="/portfolio/<%= project.portfolio_id %>/delete" method="POST" style="margin: 0;">
+                        <button type="submit" class="pf-btn-icon" title="Удалить проект">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <a href="/p/<%= project.access_link %>" target="_blank" class="pf-btn-outline">
+                    <i class="fa-regular fa-circle-dot"></i>
+                    <span>Предпросмотр</span>
+                </a>
+            </div>
+
+            <main class="pf-grid">
+                <% if (singleTextBlock && singleTextBlock.content_value && textPos === 'start') { %>
+                    <div class="pf-text-card">
+                        <div></div>
+                        <div><%= singleTextBlock.content_value %></div>
+                        <div style="text-align: left; font-size: 11px; color: #9ca3af;">Текст начало</div>
+                    </div>
+                <% } %>
+
+                <% photos.forEach(photo => { %>
+                    <div class="pf-tile">
+                        <img src="<%= photo.content_value %>" alt="<%= project.title %>">
+                    </div>
+                <% }) %>
+
+                <% if (singleTextBlock && singleTextBlock.content_value && textPos === 'end') { %>
+                    <div class="pf-text-card">
+                        <div></div>
+                        <div><%= singleTextBlock.content_value %></div>
+                        <div style="text-align: left; font-size: 11px; color: #9ca3af;">Текст конец</div>
+                    </div>
+                <% } %>
+            </main>
+        </div>
+    </div>
+
+    <!-- Модалка добавления/изменения единственного текстового блока -->
+    <div id="textModal" class="pf-modal">
+        <div class="pf-modal-box">
+            <form action="/portfolio/<%= project.portfolio_id %>/save-text" method="POST">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <span style="font-size: 13px; color: #9ca3af;">Напишите свой текст..</span>
+                    <button type="submit" class="pf-btn-yellow" style="padding: 8px 16px; font-size: 12px;">
+                        Сохранить изменения
+                    </button>
+                </div>
+
+                <textarea name="text_content"
+                          rows="7"
+                          placeholder="Напишите свой текст.."
+                          style="width: 100%; padding: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); background: #2c2f33; color: #fff; font-family: 'Montserrat', sans-serif; font-size: 14px; resize: vertical;"><%= singleTextBlock ? singleTextBlock.content_value : '' %></textarea>
+
+                <div class="pf-pos-row">
+                    <button type="submit" name="position" value="start" class="pf-btn-yellow" style="justify-content: center;">
+                        Расположить текст в начале
+                    </button>
+                    <button type="submit" name="position" value="end" class="pf-btn-yellow" style="justify-content: center;">
+                        Расположить текст в конце
+                    </button>
+                </div>
+            </form>
+            <button type="button" onclick="closeTextModal()" style="margin-top: 12px; background: none; border: none; color: #8b949e; cursor: pointer; font-size: 12px;">
+                Закрыть
+            </button>
+        </div>
+    </div>
+
+    <!-- Модалка загрузки фотографий из БД/файлов -->
+    <div id="photosModal" class="pf-modal">
+        <div class="pf-modal-box">
+            <span onclick="closePhotosModal()" style="float: right; cursor: pointer; font-size: 20px; color: #8b949e;">&times;</span>
+            <h3 style="margin-bottom: 16px; font-size: 16px;">Добавить изображения</h3>
+            <form action="/portfolio/<%= project.portfolio_id %>/add-block" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="type" value="image">
+                <input type="file" name="block_images" accept="image/*" multiple required style="width: 100%; color: #9ca3af; margin-bottom: 18px;">
+                <button type="submit" class="pf-btn-yellow" style="width: 100%; justify-content: center;">
+                    Загрузить в проект
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openTextModal() { document.getElementById('textModal').style.display = 'flex'; }
+        function closeTextModal() { document.getElementById('textModal').style.display = 'none'; }
+        function openPhotosModal() { document.getElementById('photosModal').style.display = 'flex'; }
+        function closePhotosModal() { document.getElementById('photosModal').style.display = 'none'; }
+
+        function copyShareLink() {
+            navigator.clipboard.writeText(window.location.origin + '/p/<%= project.access_link %>');
+        }
+    </script>
+</body>
+</html>

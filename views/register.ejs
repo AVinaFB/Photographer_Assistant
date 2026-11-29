@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - ELIZA VANCE</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="login-body" style="height: auto; min-height: 100vh; overflow-y: auto; padding: 30px 16px;">
+    <div class="login-container">
+        <h2>РЕГИСТРАЦИЯ</h2>
+        <p>Создайте аккаунт фотографа</p>
+        
+        <!-- Если произошла ошибка при регистрации, сервер передаст переменную error -->
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="error-msg"><%= error %></div>
+        <% } %>
+
+        <form action="/register" method="POST">
+            <!-- ВЫБОР РОЛИ -->
+            <div class="input-group" style="display: flex; gap: 20px; justify-content: center; margin-bottom: 25px; background: #2a2a2a; padding: 15px; border-radius: 8px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #fff; font-size: 14px;">
+                    <input type="radio" name="role" value="client" required style="width: auto; accent-color: #d4af37;">
+                    Я Клиент
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #fff; font-size: 14px;">
+                    <input type="radio" name="role" value="photographer" required style="width: auto; accent-color: #d4af37;">
+                    Я Фотограф
+                </label>
+            </div>
+
+            <div class="input-group">
+                <label>Имя</label>
+                <input type="text" name="firstName" required placeholder="Eliza">
+            </div>
+            <div class="input-group">
+                <label>Фамилия</label>
+                <input type="text" name="lastName" required placeholder="Vance">
+            </div>
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" name="email" required placeholder="eliza@example.com">
+            </div>
+            <div class="input-group">
+                <label>Телефон</label>
+                <input type="text" name="phone" placeholder="+7 (999) 123-45-67">
+            </div>
+            <div class="input-group">
+                <label>Пароль</label>
+                <input type="password" name="password" required placeholder="••••••••">
+            </div>
+
+            <!-- СОГЛАСИЯ -->
+            <div class="input-group" style="display: flex; flex-direction: column; gap: 12px; background: #2a2a2a; padding: 15px; border-radius: 8px; margin-bottom: 25px;">
+                <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; color: #ddd; font-size: 13px; line-height: 1.4;">
+                    <input type="checkbox" name="consent_personal_data" value="true" required style="width: auto; margin-top: 3px; accent-color: #d4af37; flex-shrink: 0;">
+                    <span>Согласие на обработку персональных данных</span>
+                </label>
+                <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; color: #ddd; font-size: 13px; line-height: 1.4;">
+                    <input type="checkbox" name="consent_image_use" value="true" required style="width: auto; margin-top: 3px; accent-color: #d4af37; flex-shrink: 0;">
+                    <span>Согласие на использование изображений человека</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-gold">СОЗДАТЬ АККАУНТ</button>
+        </form>
+
+        <div class="auth-links">
+            <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+        </div>
+    </div>
+</body>
+</html>
