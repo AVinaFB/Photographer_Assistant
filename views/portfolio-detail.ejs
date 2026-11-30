@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= project.title %> — <%= [lastName, firstName].filter(Boolean).join(' ') %></title>
+    <title><%= project.title %> — Редактор портфолио</title>
     <link rel="stylesheet" href="/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         .pf-editor-main {
@@ -14,6 +14,8 @@
             display: flex;
             flex-direction: column;
             background: #0f131a;
+            height: 100vh;
+            overflow-y: auto;
         }
         .pf-toolbar {
             padding: 20px 32px 12px;
@@ -22,6 +24,11 @@
             justify-content: space-between;
             gap: 16px;
             flex-wrap: wrap;
+            background: #0f131a;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
         }
         .pf-toolbar-left {
             display: flex;
@@ -77,33 +84,96 @@
             grid-template-columns: repeat(5, minmax(150px, 1fr));
             gap: 16px;
         }
+        
+        /* Стили для карточек с фото */
         .pf-tile {
+            position: relative;
             aspect-ratio: 3 / 4;
             border-radius: 8px;
             overflow: hidden;
             background: #181c20;
             border: 1px solid rgba(255, 255, 255, 0.06);
         }
+        
         .pf-tile img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
         }
+
+        /* ОТДЕЛЬНЫЙ СТИЛЬ ДЛЯ ТЕКСТОВОЙ КАРТОЧКИ (Заглушка) */
         .pf-text-card {
+            position: relative;
             aspect-ratio: 3 / 4;
             border-radius: 8px;
-            background: #232629;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 20px 16px;
+            overflow: hidden;
+            background: #232629; /* Чуть светлее фона */
+            border: 1px dashed rgba(255, 255, 255, 0.15); /* Пунктирная рамка */
             display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            text-align: center;
-            color: #d1d5db;
-            font-size: 13px;
-            white-space: pre-wrap;
+            justify-content: center;
+            align-items: center;
         }
+        
+        /* Большая буква Т по центру */
+        .pf-text-placeholder-letter {
+            font-size: 64px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.05); /* Едва заметная */
+            user-select: none;
+        }
+
+        /* Общая панель с кнопками */
+        .pf-tile-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 10px 8px; /* Высота панели как у фото */
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 5;
+        }
+        
+        .pf-tile:hover .pf-tile-actions,
+        .pf-text-card:hover .pf-tile-actions {
+            opacity: 1;
+        }
+        
+        .pf-tile-actions button {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 0;
+        }
+        
+        .pf-tile-actions button:hover {
+            color: #eab308;
+            transform: scale(1.1);
+        }
+        
+        .pf-tile-actions button.delete:hover {
+            color: #ef4444;
+        }
+
+        /* Надпись начало/конец */
+        .pf-text-label {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            font-size: 10px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
         .pf-modal {
             display: none;
             position: fixed;
@@ -129,13 +199,29 @@
             gap: 14px;
             margin-top: 16px;
         }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10b981;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 9999;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body class="fb-dash-body">
     <%
         const photos = (contents || []).filter(b => b.type === 'image');
         const singleTextBlock = (contents || []).find(b => b.type === 'text') || null;
-        const textPos = singleTextBlock && singleTextBlock.position === 'end' ? 'end' : 'start';
+        const textPos = singleTextBlock && singleTextBlock.sort_order > 0 ? 'end' : 'start';
     %>
 
     <div class="fb-dash-shell">
@@ -149,8 +235,8 @@
 
             <nav class="fb-dash-menu">
                 <a href="/dashboard" class="fb-dash-link">
-                    <span class="fb-dash-badge">FB</span>
-                    <span>FramesBeetwen</span>
+                    <i class="fa-solid fa-border-all"></i>
+                    <span>FramesBetween</span>
                 </a>
                 <a href="/portfolio" class="fb-dash-link is-active">
                     <i class="fa-regular fa-image"></i>
@@ -178,9 +264,7 @@
                 </a>
             </nav>
 
-            <div class="fb-dash-role">
-                Фотограф
-            </div>
+            <div class="fb-dash-role">Фотограф</div>
         </aside>
 
         <div class="pf-editor-main">
@@ -196,15 +280,15 @@
             <div class="pf-toolbar">
                 <div class="pf-toolbar-left">
                     <button type="button" class="pf-btn-yellow" onclick="openTextModal()">
-                        Добавить текст
+                        <i class="fa-solid fa-font"></i> <%= singleTextBlock ? 'Редактировать текст' : 'Добавить текст' %>
                     </button>
                     <button type="button" class="pf-btn-yellow" onclick="openPhotosModal()">
-                        Добавить изображение
+                        <i class="fa-regular fa-image"></i> Добавить изображение
                     </button>
                     <button type="button" class="pf-btn-icon" onclick="copyShareLink()" title="Скопировать ссылку">
                         <i class="fa-solid fa-link"></i>
                     </button>
-                    <form action="/portfolio/<%= project.portfolio_id %>/delete" method="POST" style="margin: 0;">
+                    <form action="/portfolio/<%= project.portfolio_id %>/delete" method="POST" style="margin: 0;" onsubmit="return confirm('Удалить весь проект?');">
                         <button type="submit" class="pf-btn-icon" title="Удалить проект">
                             <i class="fa-regular fa-trash-can"></i>
                         </button>
@@ -212,7 +296,7 @@
                 </div>
 
                 <a href="/p/<%= project.access_link %>" target="_blank" class="pf-btn-outline">
-                    <i class="fa-regular fa-circle-dot"></i>
+                    <i class="fa-regular fa-eye"></i>
                     <span>Предпросмотр</span>
                 </a>
             </div>
@@ -220,51 +304,83 @@
             <main class="pf-grid">
                 <% if (singleTextBlock && singleTextBlock.content_value && textPos === 'start') { %>
                     <div class="pf-text-card">
-                        <div></div>
-                        <div><%= singleTextBlock.content_value %></div>
-                        <div style="text-align: left; font-size: 11px; color: #9ca3af;">Текст начало</div>
+                        <div class="pf-text-label">Текст начало</div>
+                        <div class="pf-text-placeholder-letter">Т</div>
+                        
+                        <div class="pf-tile-actions">
+                            <button type="button" onclick="openTextModal()" title="Редактировать текст">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <form action="/portfolio/<%= project.portfolio_id %>/delete-text" method="POST" style="margin: 0;" onsubmit="return confirm('Удалить текст?');">
+                                <button type="submit" class="delete" title="Удалить текст">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 <% } %>
 
                 <% photos.forEach(photo => { %>
                     <div class="pf-tile">
-                        <img src="<%= photo.content_value %>" alt="<%= project.title %>">
+                        <img src="<%= photo.content_value %>" alt="Фото">
+                        
+                        <div class="pf-tile-actions">
+                            <form action="/portfolio/<%= project.portfolio_id %>/set-cover" method="POST" style="margin: 0;">
+                                <input type="hidden" name="image_url" value="<%= photo.content_value %>">
+                                <button type="submit" title="Сделать обложкой" style="<%= project.image_url === photo.content_value ? 'color: #eab308;' : '' %>">
+                                    <i class="<%= project.image_url === photo.content_value ? 'fa-solid' : 'fa-regular' %> fa-star"></i>
+                                </button>
+                            </form>
+                            
+                            <form action="/portfolio/<%= project.portfolio_id %>/photo/<%= photo.content_id %>/delete" method="POST" style="margin: 0;" onsubmit="return confirm('Удалить эту фотографию?');">
+                                <button type="submit" class="delete" title="Удалить фото">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 <% }) %>
 
                 <% if (singleTextBlock && singleTextBlock.content_value && textPos === 'end') { %>
                     <div class="pf-text-card">
-                        <div></div>
-                        <div><%= singleTextBlock.content_value %></div>
-                        <div style="text-align: left; font-size: 11px; color: #9ca3af;">Текст конец</div>
+                        <div class="pf-text-label">Текст конец</div>
+                        <div class="pf-text-placeholder-letter">Т</div>
+                        
+                        <div class="pf-tile-actions">
+                            <button type="button" onclick="openTextModal()" title="Редактировать текст">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <form action="/portfolio/<%= project.portfolio_id %>/delete-text" method="POST" style="margin: 0;" onsubmit="return confirm('Удалить текст?');">
+                                <button type="submit" class="delete" title="Удалить текст">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 <% } %>
             </main>
         </div>
     </div>
 
-    <!-- Модалка добавления/изменения единственного текстового блока -->
+    <!-- Модалка текста -->
     <div id="textModal" class="pf-modal">
         <div class="pf-modal-box">
             <form action="/portfolio/<%= project.portfolio_id %>/save-text" method="POST">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                    <span style="font-size: 13px; color: #9ca3af;">Напишите свой текст..</span>
+                    <span style="font-size: 13px; color: #9ca3af;">Текстовый блок (макс. 1000 симв.)</span>
                     <button type="submit" class="pf-btn-yellow" style="padding: 8px 16px; font-size: 12px;">
-                        Сохранить изменения
+                        Сохранить
                     </button>
                 </div>
 
-                <textarea name="text_content"
-                          rows="7"
-                          placeholder="Напишите свой текст.."
-                          style="width: 100%; padding: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); background: #2c2f33; color: #fff; font-family: 'Montserrat', sans-serif; font-size: 14px; resize: vertical;"><%= singleTextBlock ? singleTextBlock.content_value : '' %></textarea>
+                <textarea name="text_content" maxlength="1000" rows="7" placeholder="Напишите свой текст.." style="width: 100%; padding: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); background: #2c2f33; color: #fff; font-family: 'Montserrat', sans-serif; font-size: 14px; resize: vertical;"><%= singleTextBlock ? singleTextBlock.content_value : '' %></textarea>
 
                 <div class="pf-pos-row">
                     <button type="submit" name="position" value="start" class="pf-btn-yellow" style="justify-content: center;">
-                        Расположить текст в начале
+                        В начале
                     </button>
                     <button type="submit" name="position" value="end" class="pf-btn-yellow" style="justify-content: center;">
-                        Расположить текст в конце
+                        В конце
                     </button>
                 </div>
             </form>
@@ -274,7 +390,7 @@
         </div>
     </div>
 
-    <!-- Модалка загрузки фотографий из БД/файлов -->
+    <!-- Модалка фото -->
     <div id="photosModal" class="pf-modal">
         <div class="pf-modal-box">
             <span onclick="closePhotosModal()" style="float: right; cursor: pointer; font-size: 20px; color: #8b949e;">&times;</span>
@@ -289,6 +405,9 @@
         </div>
     </div>
 
+    <!-- Уведомление -->
+    <div id="toast" class="toast">Ссылка скопирована!</div>
+
     <script>
         function openTextModal() { document.getElementById('textModal').style.display = 'flex'; }
         function closeTextModal() { document.getElementById('textModal').style.display = 'none'; }
@@ -296,7 +415,12 @@
         function closePhotosModal() { document.getElementById('photosModal').style.display = 'none'; }
 
         function copyShareLink() {
-            navigator.clipboard.writeText(window.location.origin + '/p/<%= project.access_link %>');
+            const link = window.location.origin + '/p/<%= project.access_link %>';
+            navigator.clipboard.writeText(link).then(() => {
+                const toast = document.getElementById('toast');
+                toast.style.opacity = '1';
+                setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+            });
         }
     </script>
 </body>

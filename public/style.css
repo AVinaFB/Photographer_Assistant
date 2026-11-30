@@ -1302,3 +1302,109 @@ body.client-body {
 .client-date {
     color: #94a3b8;
 }
+/* =========================================
+   7. МАКЕТ СТРАНИЦЫ КЛИЕНТОВ (ДВЕ КОЛОНКИ)
+   ========================================= */
+.clients-page-wrapper {
+    display: flex;
+    gap: 30px;
+    width: 100%;
+    align-items: flex-start;
+    padding: 0 40px;
+    padding-top: 20px;
+}
+
+.clients-main-area {
+    flex: 1;
+    min-width: 0; /* Чтобы таблица не вылезала */
+}
+
+.clients-sidebar-area {
+    width: 340px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Панель поиска и кнопки */
+.clients-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 20px;
+}
+
+/* Правая панель (карточки) */
+.side-panel {
+    background: #121418;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.side-panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Таблица */
+.table-container {
+    background: #121418;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+}
+
+.clients-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.clients-table th {
+    background: #161b22;
+    padding: 18px 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    text-align: left;
+}
+
+.clients-table td {
+    padding: 16px 20px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    color: #e2e8f0;
+}
+
+.clients-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.client-name {
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.client-contact {
+    color: #cbd5e1;
+    line-height: 1.4;
+}
+
+.client-contact .phone {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.client-date {
+    color: #94a3b8;
+    font-size: 13px;
+}

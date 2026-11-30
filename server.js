@@ -594,17 +594,23 @@ app.post('/portfolio/create', requirePhotographer, upload.single('portfolio_imag
 app.get('/portfolio/:id', requirePhotographer, async (req, res) => {
     const portfolioId = req.params.id;
     try {
+        // Получаем проект, проверяя, что он принадлежит текущему фотографу
         const projectResult = await db.query(
             'SELECT * FROM portfolio WHERE portfolio_id = $1 AND photographer_id = $2',
             [portfolioId, req.session.user.id]
         );
-        if (projectResult.rows.length === 0) return res.status(404).send('Проект не найден');
+        
+        if (projectResult.rows.length === 0) {
+            return res.status(404).send('Проект не найден или доступ запрещен');
+        }
 
+        // Получаем все блоки (фото и текст) этого портфолио
         const contentResult = await db.query(
             'SELECT * FROM portfolio_content WHERE portfolio_id = $1 ORDER BY sort_order ASC',
             [portfolioId]
         );
 
+        // Рендерим страницу, передавая данные в ваш portfolio-detail.ejs
         res.render('portfolio-detail', {
             project: projectResult.rows[0],
             contents: contentResult.rows,
@@ -612,61 +618,177 @@ app.get('/portfolio/:id', requirePhotographer, async (req, res) => {
             lastName: req.session.user.lastName
         });
     } catch (err) {
-        console.error('Ошибка загрузки проекта:', err);
-        res.status(500).send('Ошибка сервера');
+        console.error('Ошибка загрузки проекта портфолио:', err);
+        res.status(500).send('Ошибка сервера при загрузке проекта');
     }
 });
 
+// ПОРТФОЛИО: Удаление отдельной фотографии
+app.post('/portfolio/:id/photo/:contentId/delete', requirePhotographer, async (req, res) => {
+    const { id, contentId } = req.params;
+    try {
+        // Проверяем, что проект принадлежит этому фотографу
+        const projCheck = await db.query(
+            'SELECT portfolio_id FROM portfolio WHERE portfolio_id = $1 AND photographer_id = $2',
+            [id, req.session.user.id]
+        );
+        if (projCheck.rows.length === 0) return res.status(403).send('Доступ запрещен');
+
+        // Удаляем блок с картинкой
+        await db.query(
+            'DELETE FROM portfolio_content WHERE content_id = $1 AND portfolio_id = $2 AND type = $3',
+            [contentId, id, 'image']
+        );
+
+        res.redirect(`/portfolio/${id}`);
+    } catch (err) {
+        console.error('Ошибка удаления фото из портфолио:', err);
+        res.status(500).send('Ошибка удаления фото');
+    }
+});
+
+// ПОРТФОЛИО: Установка обложки
+app.post('/portfolio/:id/set-cover', requirePhotographer, async (req, res) => {
+    const portfolioId = req.params.id;
+    const { image_url } = req.body;
+    try {
+        await db.query(
+            'UPDATE portfolio SET image_url = $1 WHERE portfolio_id = $2 AND photographer_id = $3',
+            [image_url, portfolioId, req.session.user.id]
+        );
+        res.redirect(`/portfolio/${portfolioId}`);
+    } catch (err) {
+        console.error('Ошибка установки обложки:', err);
+        res.status(500).send('Ошибка установки обложки');
+    }
+});
+
+// ПОРТФОЛИО: Сохранение текстового блока
 app.post('/portfolio/:id/save-text', requirePhotographer, async (req, res) => {
     const portfolioId = req.params.id;
     const textContent = (req.body.text_content || '').trim();
-    const position = req.body.position === 'end' ? 'end' : 'start';
+    
+    // Определяем позицию: если 'end', ставим большой sort_order, иначе 0
+    const position = req.body.position === 'end' ? 'end' : 'start'; 
     const sortOrder = position === 'end' ? 999999 : 0;
 
     try {
+        // Проверяем, что проект принадлежит этому фотографу
         const projCheck = await db.query(
             'SELECT portfolio_id FROM portfolio WHERE portfolio_id = $1 AND photographer_id = $2',
             [portfolioId, req.session.user.id]
         );
         if (projCheck.rows.length === 0) return res.status(403).send('Доступ запрещен');
 
-        await db.query(
-            `DELETE FROM portfolio_content WHERE portfolio_id = $1 AND type = 'text'`,
+        // Проверяем, существует ли уже текстовый блок
+        const existingText = await db.query(
+            `SELECT content_id FROM portfolio_content WHERE portfolio_id = $1 AND type = 'text'`,
             [portfolioId]
         );
 
         if (textContent) {
+            if (existingText.rows.length > 0) {
+                // Обновляем существующий текст (без столбца position)
+                await db.query(
+                    `UPDATE portfolio_content 
+                     SET content_value = $1, sort_order = $2 
+                     WHERE portfolio_id = $3 AND type = 'text'`,
+                    [textContent, sortOrder, portfolioId]
+                );
+            } else {
+                // Создаем новый текст (без столбца position)
+                await db.query(
+                    `INSERT INTO portfolio_content (portfolio_id, type, content_value, sort_order)
+                     VALUES ($1, 'text', $2, $3)`,
+                    [portfolioId, textContent, sortOrder]
+                );
+            }
+        } else {
+            // Если текст стерли, удаляем его
             await db.query(
-                `INSERT INTO portfolio_content (portfolio_id, type, content_value, sort_order, position)
-                 VALUES ($1, 'text', $2, $3, $4)`,
-                [portfolioId, textContent, sortOrder, position]
+                `DELETE FROM portfolio_content WHERE portfolio_id = $1 AND type = 'text'`,
+                [portfolioId]
             );
         }
 
         return res.redirect(`/portfolio/${portfolioId}`);
     } catch (err) {
-        console.error(err);
+        console.error('Ошибка сохранения текста:', err);
         return res.status(500).send('Ошибка сохранения текста');
+    }
+});
+
+// ПОРТФОЛИО: Удаление текстового блока
+app.post('/portfolio/:id/delete-text', requirePhotographer, async (req, res) => {
+    const portfolioId = req.params.id;
+    try {
+        // Проверяем владельца
+        const projCheck = await db.query(
+            'SELECT portfolio_id FROM portfolio WHERE portfolio_id = $1 AND photographer_id = $2',
+            [portfolioId, req.session.user.id]
+        );
+        if (projCheck.rows.length === 0) return res.status(403).send('Доступ запрещен');
+
+        // Удаляем текст
+        await db.query(
+            `DELETE FROM portfolio_content WHERE portfolio_id = $1 AND type = 'text'`,
+            [portfolioId]
+        );
+
+        res.redirect(`/portfolio/${portfolioId}`);
+    } catch (err) {
+        console.error('Ошибка удаления текста:', err);
+        res.status(500).send('Ошибка удаления текста');
     }
 });
 
 // ПОРТФОЛИО: Публичный просмотр для клиентов
 app.get('/p/:link', async (req, res) => {
     const link = req.params.link;
+
     try {
-        const projectResult = await db.query('SELECT * FROM portfolio WHERE access_link = $1', [link]);
-        if (projectResult.rows.length === 0) return res.status(404).send('Портфолио не найдено или ссылка устарела');
+        // Получаем портфолио
+        const projectResult = await db.query(
+            'SELECT * FROM portfolio WHERE access_link = $1',
+            [link]
+        );
+
+        if (projectResult.rows.length === 0) {
+            return res.status(404).send('Портфолио не найдено или ссылка устарела');
+        }
 
         const project = projectResult.rows[0];
+
+        // Получаем содержимое портфолио
         const contentResult = await db.query(
-            'SELECT * FROM portfolio_content WHERE portfolio_id = $1 ORDER BY sort_order ASC',
+            `SELECT *
+             FROM portfolio_content
+             WHERE portfolio_id = $1
+             ORDER BY sort_order ASC`,
             [project.portfolio_id]
         );
 
+        const contents = contentResult.rows || [];
+
+        // Получаем данные фотографа
+        const phRes = await db.query(
+            `SELECT first_name, last_name
+             FROM photographer
+             WHERE photographer_id = $1`,
+            [project.photographer_id]
+        );
+
+        const ph = phRes.rows[0] || {};
+
+        // Передаём данные в EJS
         res.render('portfolio-public', {
-            project: project,
-            contents: contentResult.rows
+            project,
+            contents,
+            firstName: ph.first_name || '',
+            lastName: ph.last_name || '',
+            photographerId: project.photographer_id
         });
+
     } catch (err) {
         console.error('Ошибка публичного просмотра портфолио:', err);
         res.status(500).send('Ошибка сервера');
@@ -965,5 +1087,141 @@ app.get('/admin', requireAdmin, async (req, res) => {
         return res.status(500).send('Ошибка загрузки панели администратора');
     }
 });
+// 1. Страница настроек
+app.get('/settings', requirePhotographer, async (req, res) => {
+    try {
+        // Загружаем категории
+        const categoriesRes = await db.query(
+            'SELECT * FROM category WHERE photographer_id = $1 ORDER BY category_id ASC',
+            [req.session.user.id]
+        );
 
+        // Загружаем услуги (без JOIN, так как в БД нет связи category_id)
+        const servicesRes = await db.query(
+            'SELECT * FROM service WHERE photographer_id = $1 ORDER BY service_id DESC',
+            [req.session.user.id]
+        );
+
+        res.render('settings', {
+            categories: categoriesRes.rows || [],
+            services: servicesRes.rows || [],
+            firstName: req.session.user.firstName,
+            lastName: req.session.user.lastName
+        });
+    } catch (err) {
+        console.error('Ошибка загрузки настроек:', err);
+        res.status(500).send('Ошибка сервера');
+    }
+});
+
+// 2. Добавление категории (Типы съемок)
+app.post('/settings/category/add', requirePhotographer, async (req, res) => {
+    const { title, description } = req.body;
+    if (!title || title.trim() === '') return res.redirect('/settings');
+
+    try {
+        await db.query(
+            'INSERT INTO category (photographer_id, title, description) VALUES ($1, $2, $3)',
+            [req.session.user.id, title.trim(), description ? description.trim() : null]
+        );
+        res.redirect('/settings');
+    } catch (err) {
+        console.error('Ошибка добавления категории:', err);
+        res.status(500).send('Ошибка добавления');
+    }
+});
+
+// 3. Удаление категории
+app.post('/settings/category/:id/delete', requirePhotographer, async (req, res) => {
+    try {
+        await db.query(
+            'DELETE FROM category WHERE category_id = $1 AND photographer_id = $2',
+            [req.params.id, req.session.user.id]
+        );
+        res.redirect('/settings');
+    } catch (err) {
+        console.error('Ошибка удаления категории:', err);
+        res.status(500).send('Ошибка удаления');
+    }
+});
+
+// 4. Добавление услуги (без привязки к категории)
+app.post('/settings/service/add', requirePhotographer, async (req, res) => {
+    const { title, price, duration_minutes, description } = req.body;
+    if (!title || title.trim() === '') return res.redirect('/settings');
+
+    try {
+        await db.query(
+            `INSERT INTO service (photographer_id, title, price, duration_minutes, description) 
+             VALUES ($1, $2, $3, $4, $5)`,
+            [
+                req.session.user.id, 
+                title.trim(), 
+                price ? parseFloat(price) : null, 
+                duration_minutes ? parseInt(duration_minutes) : null, 
+                description ? description.trim() : null
+            ]
+        );
+        res.redirect('/settings');
+    } catch (err) {
+        console.error('Ошибка добавления услуги:', err);
+        res.status(500).send('Ошибка добавления услуги');
+    }
+});
+
+// 5. Удаление услуги
+app.post('/settings/service/:id/delete', requirePhotographer, async (req, res) => {
+    try {
+        await db.query(
+            'DELETE FROM service WHERE service_id = $1 AND photographer_id = $2',
+            [req.params.id, req.session.user.id]
+        );
+        res.redirect('/settings');
+    } catch (err) {
+        console.error('Ошибка удаления услуги:', err);
+        res.status(500).send('Ошибка удаления услуги');
+    }
+});
+
+// ЗАЯВКА НА ФОТОСЕССИЮ: Открытие формы
+app.get('/application/:photographerId', async (req, res) => {
+    const photographerId = Number(req.params.photographerId);
+
+    if (!Number.isInteger(photographerId) || photographerId <= 0) {
+        return res.status(400).send('Некорректный ID фотографа');
+    }
+
+    try {
+        // Получаем фотографа
+        const photographerResult = await db.query(
+            `SELECT photographer_id, first_name, last_name, email
+             FROM photographer
+             WHERE photographer_id = $1`,
+            [photographerId]
+        );
+
+        if (photographerResult.rows.length === 0) {
+            return res.status(404).send('Фотограф не найден');
+        }
+
+        // Получаем типы съёмок этого фотографа
+        const categoriesResult = await db.query(
+            `SELECT category_id, title, description
+             FROM category
+             WHERE photographer_id = $1
+             ORDER BY category_id ASC`,
+            [photographerId]
+        );
+
+        res.render('application', {
+            photographer: photographerResult.rows[0],
+            photographerId,
+            categories: categoriesResult.rows || []
+        });
+
+    } catch (err) {
+        console.error('Ошибка открытия формы заявки:', err);
+        res.status(500).send('Ошибка загрузки формы заявки');
+    }
+});
 app.listen(PORT, () => { console.log(`Server started on http://localhost:${PORT}`); });

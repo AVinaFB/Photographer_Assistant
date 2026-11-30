@@ -1,11 +1,22 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= project.title %> — <%= [lastName, firstName].filter(Boolean).join(' ') %></title>
+
+    <title>
+        <%= project.title %> —
+        <%= (typeof lastName !== 'undefined'
+            ? [lastName, firstName].filter(Boolean).join(' ')
+            : 'Фотограф') %>
+    </title>
+
     <link rel="stylesheet" href="/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap"
+          rel="stylesheet">
+
     <style>
         body.pf-preview-body {
             margin: 0;
@@ -15,12 +26,15 @@
             min-height: 100vh;
             display: block;
             height: auto;
+            overflow-y: auto;
             overflow-x: hidden;
         }
+
+        /* Обложка */
         .pf-hero {
             position: relative;
             width: 100%;
-            height: 290px;
+            height: 500px;
             overflow: hidden;
             background: #14171c;
             display: flex;
@@ -28,6 +42,7 @@
             justify-content: center;
             text-align: center;
         }
+
         .pf-hero img {
             position: absolute;
             inset: 0;
@@ -36,25 +51,32 @@
             object-fit: cover;
             opacity: 0.55;
         }
+
         .pf-hero-inner {
             position: relative;
             z-index: 2;
             padding: 0 24px;
+            padding-top: 180px;
         }
+
         .pf-hero-title {
-            font-size: 32px;
+            font-size: 42px;
             font-weight: 700;
             text-transform: uppercase;
             margin-bottom: 6px;
+            letter-spacing: 2px;
         }
+
         .pf-hero-author {
-            font-size: 16px;
-            font-weight: 700;
-            color: #f3f4f6;
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
         }
+
+        /* Кнопка редактирования */
         .pf-back-edit {
             position: absolute;
-            top: 18px;
+            top: 24px;
             right: 24px;
             z-index: 3;
             background: #eab308;
@@ -62,115 +84,254 @@
             text-decoration: none;
             font-weight: 700;
             font-size: 12px;
-            padding: 8px 16px;
-            border-radius: 10px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            transition: 0.2s;
         }
+
+        .pf-back-edit:hover {
+            background: #facc15;
+        }
+
+        /* Кнопка заявки */
         .pf-hero-cta {
             position: absolute;
             right: 24px;
-            bottom: 16px;
+            bottom: 24px;
             z-index: 3;
             background: #eab308;
             color: #121212;
             text-decoration: none;
             font-weight: 700;
-            font-size: 12px;
-            padding: 7px 14px;
+            font-size: 13px;
+            padding: 10px 18px;
             border-radius: 8px;
+            transition: 0.2s;
         }
+
+        .pf-hero-cta:hover {
+            background: #facc15;
+        }
+
+        /* Текст */
         .pf-text-banner {
-            padding: 20px 36px 28px;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 24px 20px;
             font-size: 16px;
-            font-weight: 400;
-            color: #f3f4f6;
+            line-height: 1.8;
+            color: #cbd5e1;
             white-space: pre-wrap;
+            text-align: center;
         }
+
+        /* Фотографии */
         .pf-preview-grid {
-            padding: 16px 36px 28px;
+            padding: 20px 40px 40px;
             display: grid;
-            grid-template-columns: repeat(3, minmax(220px, 1fr));
-            gap: 18px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
         }
+
         .pf-preview-photo {
             aspect-ratio: 4 / 3;
-            border-radius: 6px;
+            border-radius: 8px;
             overflow: hidden;
             background: #181c20;
         }
+
         .pf-preview-photo img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
+            transition: transform 0.3s ease;
         }
+
+        .pf-preview-photo:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Нижняя кнопка */
         .pf-bottom-cta-wrap {
             text-align: center;
-            padding: 16px 24px 28px;
+            padding: 30px 24px 50px;
         }
+
         .pf-bottom-cta {
             display: inline-block;
             background: #eab308;
             color: #121212;
             text-decoration: none;
             font-weight: 700;
-            font-size: 12px;
-            padding: 8px 22px;
+            font-size: 14px;
+            padding: 14px 28px;
             border-radius: 8px;
+            transition: 0.2s;
         }
+
+        .pf-bottom-cta:hover {
+            background: #facc15;
+        }
+
         .pf-preview-footer {
             text-align: center;
-            padding: 8px 24px 24px;
+            padding: 24px;
             font-size: 11px;
             color: #6b7280;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Адаптация */
+        @media (max-width: 768px) {
+            .pf-hero {
+                height: 400px;
+            }
+
+            .pf-hero-inner {
+                padding-top: 100px;
+            }
+
+            .pf-hero-title {
+                font-size: 28px;
+            }
+
+            .pf-hero-author {
+                font-size: 15px;
+            }
+
+            .pf-preview-grid {
+                padding: 15px;
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 12px;
+            }
+
+            .pf-hero-cta {
+                right: 15px;
+                bottom: 15px;
+                font-size: 11px;
+            }
+
+            .pf-bottom-cta {
+                font-size: 12px;
+                padding: 12px 18px;
+            }
         }
     </style>
 </head>
+
 <body class="pf-preview-body">
-    <%
-        const photos = (contents || []).filter(b => b.type === 'image');
-        const singleTextBlock = (contents || []).find(b => b.type === 'text') || null;
-        const textPos = singleTextBlock && singleTextBlock.position === 'end' ? 'end' : 'start';
-    %>
 
-    <section class="pf-hero">
-        <% if (project.image_url) { %>
-            <img src="<%= project.image_url %>" alt="<%= project.title %>">
-        <% } %>
+<%
+    const photos = (contents || []).filter(b => b.type === 'image');
 
-        <a href="/portfolio/<%= project.portfolio_id %>" class="pf-back-edit">
-            Вернутся к редактированию
-        </a>
+    const singleTextBlock =
+        (contents || []).find(b => b.type === 'text') || null;
 
-        <div class="pf-hero-inner">
-            <div class="pf-hero-title"><%= project.title %></div>
-            <div class="pf-hero-author"><%= [lastName, firstName].filter(Boolean).join(' ') %></div>
+    const textPos =
+        singleTextBlock && singleTextBlock.sort_order > 0
+            ? 'end'
+            : 'start';
+
+    // Получаем ID фотографа из переданных данных
+    const currentPhotographerId =
+        typeof photographerId !== 'undefined'
+            ? photographerId
+            : (project.photographer_id || null);
+%>
+
+<!-- ОБЛОЖКА -->
+<section class="pf-hero">
+
+    <% if (project.image_url) { %>
+        <img src="<%= project.image_url %>"
+             alt="<%= project.title %>">
+    <% } %>
+
+    <div class="pf-hero-inner">
+
+        <div class="pf-hero-title">
+            <%= project.title %>
         </div>
 
-        <a href="#booking-cta" class="pf-hero-cta">Хочу фотосессию!</a>
-    </section>
+        <div class="pf-hero-author">
+            <%= (typeof lastName !== 'undefined'
+                ? [lastName, firstName].filter(Boolean).join(' ')
+                : 'Фотограф') %>
+        </div>
 
-    <% if (singleTextBlock && singleTextBlock.content_value && textPos === 'start') { %>
-        <div class="pf-text-banner"><%= singleTextBlock.content_value %></div>
-    <% } %>
-
-    <main class="pf-preview-grid">
-        <% photos.forEach(photo => { %>
-            <div class="pf-preview-photo">
-                <img src="<%= photo.content_value %>" alt="<%= project.title %>">
-            </div>
-        <% }) %>
-    </main>
-
-    <% if (singleTextBlock && singleTextBlock.content_value && textPos === 'end') { %>
-        <div class="pf-text-banner"><%= singleTextBlock.content_value %></div>
-    <% } %>
-
-    <div id="booking-cta" class="pf-bottom-cta-wrap">
-        <a href="/register" class="pf-bottom-cta">Хочу оставаить заявку и получить фотосессию!</a>
     </div>
 
-    <footer class="pf-preview-footer">
-        FramesBeetwen
-    </footer>
+    <% if (currentPhotographerId) { %>
+        <a
+            href="/application/<%= photographerId %>"
+            Хочу фотосессию!
+        </a>
+    <% } %>
+
+</section>
+
+<!-- ТЕКСТ ПЕРЕД ФОТОГРАФИЯМИ -->
+<% if (singleTextBlock &&
+       singleTextBlock.content_value &&
+       textPos === 'start') { %>
+
+    <div class="pf-text-banner">
+        <%= singleTextBlock.content_value %>
+    </div>
+
+<% } %>
+
+<!-- ФОТОГРАФИИ -->
+<main class="pf-preview-grid">
+
+    <% photos.forEach(photo => { %>
+
+        <div class="pf-preview-photo">
+
+            <img
+                src="<%= photo.content_value %>"
+                alt="<%= project.title %>">
+
+        </div>
+
+    <% }) %>
+
+</main>
+
+<!-- ТЕКСТ ПОСЛЕ ФОТОГРАФИЙ -->
+<% if (singleTextBlock &&
+       singleTextBlock.content_value &&
+       textPos === 'end') { %>
+
+    <div class="pf-text-banner">
+        <%= singleTextBlock.content_value %>
+    </div>
+
+<% } %>
+
+<!-- НИЖНЯЯ КНОПКА -->
+<% if (currentPhotographerId) { %>
+
+    <div id="booking-cta" class="pf-bottom-cta-wrap">
+
+        <a
+            href="/application/<%= photographerId %>"
+
+            Хочу оставить заявку и получить фотосессию!
+
+        </a>
+
+    </div>
+
+<% } %>
+
+<!-- ПОДВАЛ -->
+<footer class="pf-preview-footer">
+    FramesBeetwen
+</footer>
+
 </body>
 </html>

@@ -1,0 +1,761 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Заявка на фотосессию</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #171b20;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .application {
+            width: 100%;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 35px;
+        }
+
+        .application-title {
+            text-align: center;
+            font-size: 56px;
+            font-weight: 700;
+            margin: 0 0 45px;
+        }
+
+        .application-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .form-label {
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            min-width: 0;
+            border: none;
+            outline: none;
+            background: #333333;
+            color: #fff;
+            border-radius: 22px;
+            padding: 18px 22px;
+            font-family: inherit;
+            font-size: 18px;
+        }
+
+        .form-input,
+        .form-select {
+            height: 68px;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            box-shadow: 0 0 0 2px #f59e0b;
+        }
+
+        .form-select {
+            cursor: pointer;
+        }
+
+        .form-select option {
+            background: #333;
+            color: #fff;
+        }
+
+        .date-type-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px;
+        }
+
+        .date-field,
+        .type-field {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .date-input {
+            color-scheme: dark;
+        }
+
+        .duration-row {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .duration-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr 150px;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .total-time {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .total-time span {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .total-time strong {
+            color: #f59e0b;
+        }
+
+        .checkbox-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .checkbox-row input {
+            appearance: none;
+            flex-shrink: 0;
+            width: 52px;
+            height: 42px;
+            border: 1px solid #333;
+            border-radius: 16px;
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .checkbox-row input:checked {
+            background: #f59e0b;
+            border-color: #f59e0b;
+        }
+
+        .checkbox-row input:checked::after {
+            content: "✓";
+            color: #111;
+            font-size: 25px;
+            font-weight: 700;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .social-row {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .social-row label {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .comment-field label {
+            display: block;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .form-textarea {
+            min-height: 160px;
+            resize: vertical;
+        }
+
+        .submit-row {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .submit-button {
+            background: #f59e0b;
+            color: #000;
+            border: none;
+            border-radius: 22px;
+            padding: 20px 55px;
+            font-size: 23px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-button:hover {
+            background: #fbbf24;
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .form-error {
+            color: #ff7777;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Уведомление */
+
+        .success-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .success-overlay.active {
+            display: flex;
+        }
+
+        .success-content {
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+        }
+
+        .success-content img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .success-close {
+            margin-top: 25px;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 14px;
+            background: #f59e0b;
+            color: #000;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 1000px) {
+            .application {
+                padding: 25px;
+            }
+
+            .date-type-row {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+
+            .date-field,
+            .type-field {
+                grid-template-columns: 180px 1fr;
+            }
+
+            .form-row,
+            .duration-row {
+                grid-template-columns: 180px 1fr;
+            }
+
+            .duration-fields {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .total-time {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .application {
+                padding: 20px 15px;
+            }
+
+            .application-title {
+                font-size: 36px;
+                margin-bottom: 30px;
+            }
+
+            .form-row,
+            .duration-row,
+            .date-field,
+            .type-field,
+            .social-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .form-label,
+            .social-row label,
+            .comment-field label {
+                font-size: 17px;
+            }
+
+            .form-input,
+            .form-select {
+                height: 55px;
+                font-size: 16px;
+                border-radius: 14px;
+            }
+
+            .duration-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .checkbox-row {
+                font-size: 15px;
+                gap: 10px;
+            }
+
+            .checkbox-row input {
+                width: 42px;
+                height: 34px;
+            }
+
+            .form-textarea {
+                min-height: 130px;
+            }
+
+            .submit-button {
+                width: 100%;
+                padding: 17px 20px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="application">
+
+    <h1 class="application-title">Заявка</h1>
+
+    <form
+        class="application-form"
+        id="applicationForm"
+        action="/application/<%= photographerId %>"
+        method="POST"
+    >
+
+        <!-- Фамилия и имя -->
+
+        <div class="form-row">
+            <label class="form-label" for="fullName">
+                Фамилия Имя
+            </label>
+
+            <input
+                class="form-input"
+                type="text"
+                id="fullName"
+                name="full_name"
+                required
+                maxlength="255"
+                autocomplete="name"
+            >
+        </div>
+
+
+        <!-- Email для создания аккаунта -->
+
+        <div class="form-row">
+            <label class="form-label" for="email">
+                Email
+            </label>
+
+            <input
+                class="form-input"
+                type="email"
+                id="email"
+                name="email"
+                required
+                maxlength="255"
+                autocomplete="email"
+                placeholder="На эту почту придут данные для входа"
+            >
+        </div>
+
+
+        <!-- Дата и тип съемки -->
+
+        <div class="date-type-row">
+
+            <div class="date-field">
+                <label class="form-label" for="shootDate">
+                    Дата съемки
+                </label>
+
+                <input
+                    class="form-input date-input"
+                    type="date"
+                    id="shootDate"
+                    name="shoot_date"
+                >
+            </div>
+
+            <div class="type-field">
+                <label class="form-label" for="categoryId">
+                    Тип съемки
+                </label>
+
+                <select
+                    class="form-select"
+                    id="categoryId"
+                    name="category_id"
+                >
+                    <option value="">
+                        Выберите тип съемки
+                    </option>
+
+                    <% categories.forEach(category => { %>
+
+                        <option value="<%= category.category_id %>">
+                            <%= category.title %>
+                        </option>
+
+                    <% }) %>
+
+                </select>
+            </div>
+
+        </div>
+
+
+        <!-- Продолжительность -->
+
+        <div class="duration-row">
+
+            <label class="form-label">
+                Продолжительность
+            </label>
+
+            <div class="duration-fields">
+
+                <input
+                    class="form-input"
+                    type="time"
+                    name="start_time"
+                    id="startTime"
+                    aria-label="Время начала"
+                >
+
+                <input
+                    class="form-input"
+                    type="time"
+                    name="end_time"
+                    id="endTime"
+                    aria-label="Время конца"
+                >
+
+                <div class="total-time">
+                    <span>Итоговое время</span>
+                    <strong id="totalTime">—</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Согласование -->
+
+        <div class="checkbox-list">
+
+            <label class="checkbox-row">
+                <span>
+                    Хотим согласовать количество времени с фотографом
+                </span>
+
+                <input
+                    type="checkbox"
+                    name="negotiate_duration"
+                    value="true"
+                >
+            </label>
+
+            <label class="checkbox-row">
+                <span>
+                    Хотим согласовать дату с фотографом
+                </span>
+
+                <input
+                    type="checkbox"
+                    name="negotiate_date"
+                    value="true"
+                >
+            </label>
+
+            <label class="checkbox-row">
+                <span>
+                    Хотим согласовать тип съемки с фотографом
+                </span>
+
+                <input
+                    type="checkbox"
+                    name="negotiate_category"
+                    value="true"
+                >
+            </label>
+
+        </div>
+
+
+        <!-- Соцсеть -->
+
+        <div class="social-row">
+            <label for="socialLink">
+                Ссылка на соцсети для связи
+            </label>
+
+            <input
+                class="form-input"
+                type="text"
+                id="socialLink"
+                name="social_link"
+                maxlength="500"
+                placeholder="@username или ссылка"
+            >
+        </div>
+
+
+        <!-- Комментарий -->
+
+        <div class="comment-field">
+            <label for="comment">
+                Комментарий
+            </label>
+
+            <textarea
+                class="form-textarea"
+                id="comment"
+                name="comment"
+                maxlength="5000"
+            ></textarea>
+        </div>
+
+
+        <!-- Срочная заявка -->
+
+        <label class="checkbox-row">
+            <span>Срочная заявка</span>
+
+            <input
+                type="checkbox"
+                name="urgent"
+                value="true"
+            >
+        </label>
+
+
+        <!-- Согласие -->
+
+        <label class="checkbox-row">
+            <span>
+                Даю согласие на обработку персональных данных
+            </span>
+
+            <input
+                type="checkbox"
+                name="personal_data_consent"
+                value="true"
+                required
+            >
+        </label>
+
+
+        <div class="form-error" id="formError"></div>
+
+
+        <div class="submit-row">
+            <button
+                type="submit"
+                class="submit-button"
+                id="submitButton"
+            >
+                Отправить заявку
+            </button>
+        </div>
+
+    </form>
+
+</main>
+
+
+<!-- Уведомление после успешной отправки -->
+
+<div class="success-overlay" id="successOverlay">
+
+    <div class="success-content">
+
+        <img
+            src="/images/заявка отправлена.svg"
+            alt="Заявка отправлена"
+        >
+
+        <button
+            type="button"
+            class="success-close"
+            id="successClose"
+        >
+            Закрыть
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+    const form = document.getElementById('applicationForm');
+
+    const errorBox = document.getElementById('formError');
+
+    const submitButton = document.getElementById('submitButton');
+
+    const successOverlay = document.getElementById('successOverlay');
+
+    const successClose = document.getElementById('successClose');
+
+    const startTime = document.getElementById('startTime');
+
+    const endTime = document.getElementById('endTime');
+
+    const totalTime = document.getElementById('totalTime');
+
+
+    // Расчет продолжительности
+
+    function calculateDuration() {
+        if (!startTime.value || !endTime.value) {
+            totalTime.textContent = '—';
+            return;
+        }
+
+        const [startH, startM] =
+            startTime.value.split(':').map(Number);
+
+        const [endH, endM] =
+            endTime.value.split(':').map(Number);
+
+        const start = startH * 60 + startM;
+        const end = endH * 60 + endM;
+
+        if (end <= start) {
+            totalTime.textContent = '—';
+            return;
+        }
+
+        const difference = end - start;
+
+        const hours = Math.floor(difference / 60);
+        const minutes = difference % 60;
+
+        totalTime.textContent =
+            `${hours} ч ${minutes} мин`;
+    }
+
+    startTime.addEventListener('change', calculateDuration);
+
+    endTime.addEventListener('change', calculateDuration);
+
+
+    // Отправка формы
+
+    form.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        errorBox.textContent = '';
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Отправка...';
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new URLSearchParams(new FormData(form)),
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || 'Ошибка отправки заявки'
+                );
+            }
+
+            form.reset();
+
+            totalTime.textContent = '—';
+
+            successOverlay.classList.add('active');
+
+        } catch (error) {
+            errorBox.textContent =
+                error.message || 'Не удалось отправить заявку';
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Отправить заявку';
+        }
+    });
+
+
+    successClose.addEventListener('click', function() {
+        successOverlay.classList.remove('active');
+    });
+</script>
+
+</body>
+</html>
