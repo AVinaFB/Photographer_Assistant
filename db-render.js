@@ -1,11 +1,20 @@
 const { Pool } = require('pg');
 
+const databaseUrl = process.env.DATABASE_URL;
+
+console.log('DATABASE_URL задана:', Boolean(databaseUrl));
+
+if (!databaseUrl) {
+  throw new Error('На хостинге не задана переменная DATABASE_URL');
+}
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false
+  connectionString: databaseUrl,
+  ssl: {
+    rejectUnauthorized: false
+  }
 });
 
-// Создаем объект с методом query, который ожидает ваш сервер
 module.exports = {
   query: (text, params) => pool.query(text, params)
 };
