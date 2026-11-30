@@ -4,370 +4,719 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Галереи - <%= firstName %> <%= lastName %></title>
+
+    <title>Галереи — <%= [lastName, firstName].filter(Boolean).join(' ') %></title>
 
     <link rel="stylesheet" href="/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .galleries-page {
+            padding: 32px 40px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .galleries-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .galleries-search {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: #181c20;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .galleries-search:focus {
+            border-color: rgba(234,179,8,0.6);
+        }
+
+        .galleries-create-btn {
+            background: #eab308;
+            color: #121212;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .galleries-create-btn:hover {
+            background: #facc15;
+            transform: translateY(-1px);
+        }
+
+        .galleries-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .gallery-item-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            height: 220px;
+            min-width: 0;
+            background: #181c20;
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: transform 0.25s, border-color 0.25s;
+        }
+
+        .gallery-item-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(234,179,8,0.35);
+        }
+
+        .gallery-card-open {
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            position: relative;
+            display: block;
+            text-decoration: none;
+        }
+
+        .gallery-card-open img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s;
+        }
+
+        .gallery-item-card:hover .gallery-card-open img {
+            transform: scale(1.04);
+        }
+
+        .gallery-card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(0,0,0,0.12) 0%,
+                rgba(0,0,0,0.72) 100%
+            );
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 18px;
+        }
+
+        .gallery-card-info {
+            min-width: 0;
+        }
+
+        .gallery-card-title {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .gallery-card-status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 6px;
+            background: rgba(234,179,8,0.18);
+            border: 1px solid rgba(234,179,8,0.35);
+            color: #facc15;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+
+        .gallery-card-actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 2;
+        }
+
+        .gallery-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid rgba(234,179,8,0.35);
+            background: rgba(20,23,28,0.88);
+            color: #eab308;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .gallery-action-btn:hover {
+            background: #eab308;
+            color: #121212;
+        }
+
+        .gallery-action-btn.delete:hover {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #fff;
+        }
+
+        .gallery-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            background: #181c20;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.06);
+            color: #8b949e;
+            font-size: 13px;
+        }
+
+        .gallery-empty i {
+            display: block;
+            font-size: 32px;
+            color: #eab308;
+            margin-bottom: 16px;
+        }
+
+        .gallery-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .gallery-modal-content {
+            background: #181c20;
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 28px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 440px;
+            color: #fff;
+            margin: auto;
+        }
+
+        .gallery-modal-content h2 {
+            font-size: 16px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .gallery-modal-close {
+            float: right;
+            cursor: pointer;
+            font-size: 22px;
+            color: #8b949e;
+            background: none;
+            border: none;
+        }
+
+        .gallery-modal-close:hover {
+            color: #eab308;
+        }
+
+        .gallery-form-group {
+            margin-bottom: 15px;
+        }
+
+        .gallery-form-group label {
+            display: block;
+            font-size: 12px;
+            color: #8b949e;
+            margin-bottom: 6px;
+        }
+
+        .gallery-form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            background: #0f131a;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+        }
+
+        .gallery-form-group input:focus {
+            outline: none;
+            border-color: rgba(234,179,8,0.6);
+        }
+
+        .gallery-form-group small {
+            display: block;
+            color: #64748b;
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        .gallery-modal-submit {
+            width: 100%;
+            padding: 12px;
+            background: #eab308;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            color: #121212;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .gallery-modal-submit:hover {
+            background: #facc15;
+        }
+
+        @media (max-width: 1100px) {
+            .galleries-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .galleries-page {
+                padding: 22px 16px;
+            }
+
+            .galleries-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .galleries-toolbar {
+                gap: 10px;
+            }
+
+            .galleries-create-btn {
+                padding: 12px 16px;
+            }
+        }
+    </style>
 </head>
 
 <body class="fb-dash-body">
-    <div class="fb-dash-shell">
 
-        <!-- ЛЕВАЯ ПАНЕЛЬ -->
-        <aside class="fb-dash-sidebar">
+<div class="fb-dash-shell">
 
-            <div class="fb-dash-logo">
-                <div class="fb-dash-logo-title">
-                    <span class="fb-logo-orange">Frames</span><span class="fb-logo-white">/Between</span>
-                </div>
-                <div class="fb-dash-logo-sub">Веб-сайт для фотографов</div>
+    <!-- ЛЕВАЯ ПАНЕЛЬ -->
+    <aside class="fb-dash-sidebar">
+
+        <div class="fb-dash-logo">
+            <div class="fb-dash-logo-title">
+                <span class="fb-logo-orange">Frames</span><span class="fb-logo-white">/Between</span>
+            </div>
+            <div class="fb-dash-logo-sub">Веб-сайт для фотографов</div>
+        </div>
+
+        <nav class="fb-dash-menu">
+
+            <a href="/dashboard" class="fb-dash-link">
+                <span class="fb-dash-badge">FB</span>
+                <span>FramesBeetwen</span>
+            </a>
+
+            <a href="/portfolio" class="fb-dash-link">
+                <i class="fa-regular fa-image"></i>
+                <span>Портфолио</span>
+            </a>
+
+            <a href="#" class="fb-dash-link">
+                <i class="fa-regular fa-calendar"></i>
+                <span>Календарь</span>
+            </a>
+
+            <a href="/clients" class="fb-dash-link">
+                <i class="fa-solid fa-users"></i>
+                <span>Клиенты</span>
+            </a>
+
+            <a href="/galleries" class="fb-dash-link is-active">
+                <i class="fa-regular fa-images"></i>
+                <span>Галереи</span>
+            </a>
+
+            <a href="#" class="fb-dash-link">
+                <i class="fa-solid fa-chart-simple"></i>
+                <span>Аналитика</span>
+            </a>
+
+            <a href="/settings" class="fb-dash-link">
+                <i class="fa-solid fa-gear"></i>
+                <span>Настройки</span>
+            </a>
+
+        </nav>
+
+        <div class="fb-dash-role">
+            Фотограф
+        </div>
+
+    </aside>
+
+    <!-- ОСНОВНАЯ ЧАСТЬ -->
+    <div class="fb-dash-main">
+
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+        <header class="fb-dash-header">
+            <div class="fb-dash-user-wrap">
+                <span class="fb-dash-user-name">
+                    <%= [lastName, firstName].filter(Boolean).join(' ') %>
+                </span>
+
+                <a href="/logout" class="fb-dash-logout" title="Выйти из аккаунта">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- СТРАНИЦА ГАЛЕРЕЙ -->
+        <main class="galleries-page">
+
+            <!-- ПОИСК И СОЗДАНИЕ -->
+            <div class="galleries-toolbar">
+
+                <input
+                    type="text"
+                    id="gallerySearchInput"
+                    class="galleries-search"
+                    placeholder="Введите название галереи"
+                    oninput="filterGalleryCards()"
+                >
+
+                <button
+                    type="button"
+                    class="galleries-create-btn"
+                    onclick="openCreateModal()"
+                >
+                    <i class="fa-solid fa-plus"></i>
+                    Создать
+                </button>
+
             </div>
 
-            <nav class="fb-dash-menu">
+            <!-- СЕТКА ГАЛЕРЕЙ -->
+            <div class="galleries-grid" id="galleriesGrid">
 
-                <a href="/dashboard" class="fb-dash-link">
-                    <span class="fb-dash-badge">FB</span>
-                    <span>FramesBeetwen</span>
-                </a>
+                <% if (typeof galleries === 'undefined' || galleries.length === 0) { %>
 
-                <a href="/portfolio" class="fb-dash-link">
-                    <i class="fa-regular fa-image"></i>
-                    <span>Портфолио</span>
-                </a>
+                    <div class="gallery-empty">
+                        <i class="fa-regular fa-images"></i>
+                        У вас пока нет галерей.
+                        <br>
+                        Создайте первую галерею с помощью кнопки выше!
+                    </div>
 
-                <a href="#" class="fb-dash-link">
-                    <i class="fa-regular fa-calendar"></i>
-                    <span>Календарь</span>
-                </a>
+                <% } else { %>
 
-                <a href="/clients" class="fb-dash-link">
-                    <i class="fa-solid fa-users"></i>
-                    <span>Клиенты</span>
-                </a>
+                    <% galleries.forEach(gallery => { %>
 
-                <a href="/galleries" class="fb-dash-link is-active">
-                    <i class="fa-regular fa-images"></i>
-                    <span>Галереи</span>
-                </a>
+                        <div
+                            class="gallery-item-card"
+                            data-title="<%= (gallery.title || '').toLowerCase() %>"
+                        >
 
-                <a href="#" class="fb-dash-link">
-                    <i class="fa-solid fa-chart-simple"></i>
-                    <span>Аналитика</span>
-                </a>
+                            <!-- ПЕРЕХОД В ГАЛЕРЕЮ -->
+                            <a
+                                href="/galleries/<%= gallery.gallery_id %>/edit"
+                                class="gallery-card-open"
+                                title="Открыть галерею"
+                            >
 
-                <a href="/settings" class="fb-dash-link">
-                    <i class="fa-solid fa-gear"></i>
-                    <span>Настройки</span>
-                </a>
+                                <img
+                                    src="<%= gallery.cover_photo || 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=85' %>"
+                                    alt="<%= gallery.title %>"
+                                    loading="lazy"
+                                >
 
-            </nav>
+                                <div class="gallery-card-overlay">
 
-            <div class="fb-dash-role">
-                Фотограф
-            </div>
+                                    <div class="gallery-card-info">
 
-        </aside>
-
-        <!-- ОСНОВНАЯ ЧАСТЬ -->
-        <div class="fb-dash-main">
-
-            <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
-            <header class="fb-dash-header">
-
-                <div class="fb-dash-user-wrap">
-                    <span class="fb-dash-user-name">
-                        <%= [lastName, firstName].filter(Boolean).join(' ') %>
-                    </span>
-
-                    <a href="/logout" class="fb-dash-logout" title="Выйти из аккаунта">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    </a>
-                </div>
-
-            </header>
-
-            <!-- СОДЕРЖИМОЕ ГАЛЕРЕЙ -->
-            <div class="galleries-layout">
-
-                <div class="galleries-main">
-
-                    <div class="galleries-grid">
-
-                        <% if (galleries.length === 0) { %>
-
-                            <p style="color: #888; grid-column: 1 / -1; padding: 20px;">
-                                У вас пока нет галерей. Создайте первую!
-                            </p>
-
-                        <% } else { %>
-
-                            <% galleries.forEach(gallery => { %>
-
-                                <div class="gallery-card" style="background: #161b22; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05);">
-
-                                    <div style="height: 160px; overflow: hidden; position: relative;">
-                                        <img
-                                            src="<%= gallery.cover_photo || 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=500&q=80' %>"
-                                            alt="Cover"
-                                            style="width: 100%; height: 100%; object-fit: cover;"
-                                        >
-                                    </div>
-
-                                    <div class="gallery-card-content" style="padding: 16px;">
-
-                                        <h4 style="color: #fff; font-size: 14px; margin-bottom: 12px;">
+                                        <span class="gallery-card-title">
                                             <%= gallery.title %>
-                                        </h4>
+                                        </span>
 
-                                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                                        <span class="gallery-card-status">
+                                            <%= (gallery.status || 'active').toUpperCase() %>
+                                        </span>
 
-                                            <span class="badge badge-<%= gallery.status %>" style="margin-right: auto;">
-                                                <%= gallery.status.toUpperCase() %>
-                                            </span>
-
-                                            <div style="display: flex; gap: 14px; align-items: center;">
-
-                                                <a
-                                                    href="/galleries/<%= gallery.gallery_id %>/edit"
-                                                    title="Открыть проект"
-                                                    style="color: #94a3b8; font-size: 16px; transition: 0.2s;"
-                                                    onmouseover="this.style.color='#f59e0b'"
-                                                    onmouseout="this.style.color='#94a3b8'"
-                                                >
-                                                    <i class="fa-solid fa-folder-open"></i>
-                                                </a>
-
-                                                <button
-                                                    type="button"
-                                                    onclick="openEditModal('<%= gallery.gallery_id %>', '<%= gallery.title %>', '<%= gallery.access_expires_at ? gallery.access_expires_at.toISOString().split('T')[0] : '' %>')"
-                                                    title="Редактировать"
-                                                    style="background: none; border: none; color: #94a3b8; font-size: 16px; cursor: pointer; padding: 0; transition: 0.2s;"
-                                                    onmouseover="this.style.color='#f59e0b'"
-                                                    onmouseout="this.style.color='#94a3b8'"
-                                                >
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                </button>
-
-                                                <form
-                                                    action="/galleries/<%= gallery.gallery_id %>/delete"
-                                                    method="POST"
-                                                    style="margin: 0; display: inline;"
-                                                >
-                                                    <button
-                                                        type="submit"
-                                                        title="Удалить"
-                                                        style="background: none; border: none; color: #94a3b8; font-size: 16px; cursor: pointer; padding: 0; transition: 0.2s;"
-                                                        onmouseover="this.style.color='#ef4444'"
-                                                        onmouseout="this.style.color='#94a3b8'"
-                                                    >
-                                                        <i class="fa-solid fa-trash-can"></i>
-                                                    </button>
-                                                </form>
-
-                                            </div>
-                                        </div>
                                     </div>
+
                                 </div>
 
-                            <% }) %>
+                            </a>
 
-                        <% } %>
+                            <!-- КНОПКИ ДЕЙСТВИЙ -->
+                            <div class="gallery-card-actions">
 
-                    </div>
-                </div>
+                                <!-- ОТКРЫТЬ -->
+                                <a
+                                    href="/galleries/<%= gallery.gallery_id %>/edit"
+                                    class="gallery-action-btn"
+                                    title="Открыть галерею"
+                                >
+                                    <i class="fa-solid fa-folder-open"></i>
+                                </a>
 
-                <div class="galleries-sidebar">
+                                <!-- РЕДАКТИРОВАТЬ -->
+                                <button
+                                    type="button"
+                                    class="gallery-action-btn edit-gallery-btn"
+                                    data-id="<%= gallery.gallery_id %>"
+                                    data-title="<%= gallery.title %>"
+                                    data-expiry="<%= gallery.access_expires_at ? new Date(gallery.access_expires_at).toISOString().split('T')[0] : '' %>"
+                                    title="Редактировать"
+                                >
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
 
-                    <div class="card">
+                                <!-- УДАЛИТЬ -->
+                                <form
+                                    action="/galleries/<%= gallery.gallery_id %>/delete"
+                                    method="POST"
+                                    style="margin: 0;"
+                                    onsubmit="return confirm('Вы действительно хотите удалить эту галерею?');"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="gallery-action-btn delete"
+                                        title="Удалить галерею"
+                                    >
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </form>
 
-                        <h2>GALLERY MANAGEMENT</h2>
+                            </div>
 
-                        <div class="management-buttons">
-                            <button class="btn-teal" onclick="openModal()">
-                                CREATE NEW GALLERY
-                            </button>
                         </div>
 
-                    </div>
+                    <% }) %>
 
-                </div>
+                <% } %>
 
             </div>
-        </div>
+
+        </main>
+
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО СОЗДАНИЯ ГАЛЕРЕИ -->
-    <div
-        id="createGalleryModal"
-        class="modal"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000;"
-    >
+</div>
 
-        <div class="modal-content" style="background: #161b22; border: 1px solid rgba(255,255,255,0.08); padding: 30px; border-radius: 12px; width: 100%; max-width: 450px; color: #fff;">
+<!-- МОДАЛЬНОЕ ОКНО СОЗДАНИЯ ГАЛЕРЕИ -->
+<div id="createGalleryModal" class="gallery-modal">
 
-            <span
-                class="close-btn"
-                onclick="closeModal()"
-                style="float: right; cursor: pointer; font-size: 20px; color: #94a3b8;"
-            >&times;</span>
+    <div class="gallery-modal-content">
 
-            <h2 style="font-size: 18px; margin-bottom: 20px;">
-                СОЗДАТЬ НОВУЮ ГАЛЕРЕЮ
-            </h2>
+        <button
+            type="button"
+            class="gallery-modal-close"
+            onclick="closeCreateModal()"
+        >
+            &times;
+        </button>
 
-            <form action="/galleries/create" method="POST">
+        <h2>Создать новую галерею</h2>
 
-                <div class="input-group" style="margin-bottom: 15px;">
-                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">
-                        Название галереи
-                    </label>
+        <form action="/galleries/create" method="POST">
 
-                    <input
-                        type="text"
-                        name="title"
-                        required
-                        placeholder="Например: Wedding Serenity"
-                        style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;"
-                    >
-                </div>
+            <div class="gallery-form-group">
+                <label>Название галереи</label>
 
-                <div class="input-group" style="margin-bottom: 15px;">
-                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">
-                        Дата съёмки
-                    </label>
-
-                    <input
-                        type="date"
-                        name="shoot_date"
-                        required
-                        style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;"
-                    >
-                </div>
-
-                <div class="input-group" style="margin-bottom: 15px;">
-                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">
-                        Дата окончания хранения
-                    </label>
-
-                    <input
-                        type="date"
-                        name="expiry_date"
-                        required
-                        style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;"
-                    >
-                </div>
-
-                <div class="input-group" style="margin-bottom: 20px;">
-                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">
-                        Email заказчика
-                    </label>
-
-                    <input
-                        type="email"
-                        name="client_email"
-                        required
-                        placeholder="client@example.com"
-                        style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;"
-                    >
-
-                    <small style="color: #64748b; font-size: 10px;">
-                        Если клиент не найден, запись создастся автоматически.
-                    </small>
-                </div>
-
-                <button
-                    type="submit"
-                    class="btn-teal"
-                    style="width: 100%; padding: 12px; background: #f59e0b; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; color: #0f131a;"
+                <input
+                    type="text"
+                    name="title"
+                    required
+                    placeholder="Например: Wedding Serenity"
                 >
-                    ДАЛЕЕ: ЗАГРУЗКА ФОТО
-                </button>
+            </div>
 
-            </form>
-        </div>
-    </div>
+            <div class="gallery-form-group">
+                <label>Дата съёмки</label>
 
-    <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ ГАЛЕРЕИ -->
-    <div
-        id="editGalleryModal"
-        class="modal"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000;"
-    >
-
-        <div class="modal-content" style="background: #161b22; border: 1px solid rgba(255,255,255,0.08); padding: 30px; border-radius: 12px; width: 100%; max-width: 450px; color: #fff;">
-
-            <span
-                class="close-btn"
-                onclick="closeEditModal()"
-                style="float: right; cursor: pointer; font-size: 20px; color: #94a3b8;"
-            >&times;</span>
-
-            <h2 style="font-size: 18px; margin-bottom: 20px;">
-                РЕДАКТИРОВАТЬ ГАЛЕРЕЮ
-            </h2>
-
-            <form id="editForm" method="POST">
-
-                <div class="input-group" style="margin-bottom: 15px;">
-                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">
-                        Название галереи
-                    </label>
-
-                    <input
-                        type="text"
-                        id="edit-title"
-                        name="title"
-                        required
-                        style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;"
-                    >
-                </div>
-
-                <div class="input-group" style="margin-bottom: 20px;">
-                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px;">
-                        Дата окончания хранения
-                    </label>
-
-                    <input
-                        type="date"
-                        id="edit-expiry"
-                        name="expiry_date"
-                        required
-                        style="width: 100%; padding: 10px; background: #0f131a; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;"
-                    >
-                </div>
-
-                <button
-                    type="submit"
-                    style="width: 100%; padding: 12px; background: #f59e0b; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; color: #0f131a;"
+                <input
+                    type="date"
+                    name="shoot_date"
+                    required
                 >
-                    СОХРАНИТЬ ИЗМЕНЕНИЯ
-                </button>
+            </div>
 
-            </form>
-        </div>
+            <div class="gallery-form-group">
+                <label>Дата окончания хранения</label>
+
+                <input
+                    type="date"
+                    name="expiry_date"
+                    required
+                >
+            </div>
+
+            <div class="gallery-form-group">
+                <label>Email заказчика</label>
+
+                <input
+                    type="email"
+                    name="client_email"
+                    required
+                    placeholder="client@example.com"
+                >
+
+                <small>
+                    Если клиент не найден, запись создастся автоматически.
+                </small>
+            </div>
+
+            <button type="submit" class="gallery-modal-submit">
+                ДАЛЕЕ: ЗАГРУЗКА ФОТО
+            </button>
+
+        </form>
+
     </div>
 
-    <script>
-        function openModal() {
-            document.getElementById('createGalleryModal').style.display = 'flex';
-        }
+</div>
 
-        function closeModal() {
-            document.getElementById('createGalleryModal').style.display = 'none';
-        }
+<!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ -->
+<div id="editGalleryModal" class="gallery-modal">
 
-        function openEditModal(id, title, expiryDate) {
-            document.getElementById('editForm').action = '/galleries/' + id + '/update';
-            document.getElementById('edit-title').value = title;
-            document.getElementById('edit-expiry').value = expiryDate;
-            document.getElementById('editGalleryModal').style.display = 'flex';
-        }
+    <div class="gallery-modal-content">
 
-        function closeEditModal() {
-            document.getElementById('editGalleryModal').style.display = 'none';
+        <button
+            type="button"
+            class="gallery-modal-close"
+            onclick="closeEditModal()"
+        >
+            &times;
+        </button>
+
+        <h2>Редактировать галерею</h2>
+
+        <form id="editForm" method="POST">
+
+            <div class="gallery-form-group">
+                <label>Название галереи</label>
+
+                <input
+                    type="text"
+                    id="edit-title"
+                    name="title"
+                    required
+                >
+            </div>
+
+            <div class="gallery-form-group">
+                <label>Дата окончания хранения</label>
+
+                <input
+                    type="date"
+                    id="edit-expiry"
+                    name="expiry_date"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="gallery-modal-submit">
+                СОХРАНИТЬ ИЗМЕНЕНИЯ
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+    // СОЗДАНИЕ ГАЛЕРЕИ
+    function openCreateModal() {
+        document.getElementById('createGalleryModal').style.display = 'flex';
+    }
+
+    function closeCreateModal() {
+        document.getElementById('createGalleryModal').style.display = 'none';
+    }
+
+    // РЕДАКТИРОВАНИЕ ГАЛЕРЕИ
+    function openEditModal(id, title, expiryDate) {
+        document.getElementById('editForm').action =
+            '/galleries/' + encodeURIComponent(id) + '/update';
+
+        document.getElementById('edit-title').value = title || '';
+        document.getElementById('edit-expiry').value = expiryDate || '';
+
+        document.getElementById('editGalleryModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+        document.getElementById('editGalleryModal').style.display = 'none';
+    }
+
+    // ОБРАБОТЧИКИ КНОПОК РЕДАКТИРОВАНИЯ
+    document.querySelectorAll('.edit-gallery-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            openEditModal(
+                this.dataset.id,
+                this.dataset.title,
+                this.dataset.expiry
+            );
+        });
+    });
+
+    // ПОИСК ПО ГАЛЕРЕЯМ
+    function filterGalleryCards() {
+        const query = document
+            .getElementById('gallerySearchInput')
+            .value
+            .trim()
+            .toLowerCase();
+
+        document.querySelectorAll('.gallery-item-card').forEach(card => {
+            const title = card.dataset.title || '';
+            card.style.display = title.includes(query) ? 'block' : 'none';
+        });
+    }
+
+    // ЗАКРЫТИЕ МОДАЛЬНЫХ ОКОН ПРИ КЛИКЕ ВНЕ НИХ
+    document.querySelectorAll('.gallery-modal').forEach(modal => {
+        modal.addEventListener('click', function(event) {
+            if (event.target === this) {
+                this.style.display = 'none';
+            }
+        });
+    });
+
+    // ЗАКРЫТИЕ ПО ESCAPE
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeCreateModal();
+            closeEditModal();
         }
-    </script>
+    });
+</script>
 
 </body>
 </html>
