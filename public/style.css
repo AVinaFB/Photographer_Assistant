@@ -1254,3 +1254,51 @@ body.client-body {
     font-size: 40px;
     opacity: 0.5;
 }
+
+/* Стили для таблицы клиентов на странице clients.ejs */
+.clients-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.clients-table th {
+    background: #121418;
+    padding: 16px 15px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.clients-table td {
+    padding: 16px 15px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+}
+
+.clients-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.client-name {
+    font-weight: 600;
+    color: #f1f5f9;
+}
+
+.client-contact {
+    color: #94a3b8;
+    line-height: 1.4;
+}
+
+.client-contact .phone {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.client-date {
+    color: #94a3b8;
+}
