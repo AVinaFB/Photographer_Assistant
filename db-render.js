@@ -7,6 +7,5 @@ const pool = new Pool({
 
 // Создаем объект с методом query, который ожидает ваш сервер
 module.exports = {
-  query: (text, params) => pool.query(text, params),
-  pool: pool // на всякий случай
+  query: (text, params) => pool.query(text, params)
 };
