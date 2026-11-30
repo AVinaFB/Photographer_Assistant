@@ -999,263 +999,258 @@ body.client-body {
     color: #475569;
 }
 
-.admin-body {
-    margin: 0;
-    min-height: 100vh;
-    background: #14171a;
-    color: #f3f4f6;
-    font-family: 'Montserrat', sans-serif;
+/* =========================================
+   6. СТИЛИ ДЛЯ ОБНОВЛЕННОГО DASHBOARD (fb-dash)
+   ========================================= */
+
+/* Базовая обертка */
+.fb-dash-body { 
+    margin: 0; 
+    padding: 0; 
+    background: #0d0f12; 
+    color: #e2e8f0; 
+    font-family: 'Montserrat', sans-serif; 
+    height: 100vh; 
+    overflow: hidden; 
 }
 
-.admin-layout {
-    display: flex;
-    min-height: 100vh;
+.fb-dash-shell { 
+    display: flex; 
+    width: 100%; 
+    height: 100vh; 
 }
 
-.admin-sidebar {
-    width: 225px;
-    flex-shrink: 0;
-    background: #181c20;
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
-    display: flex;
-    flex-direction: column;
+/* ЛЕВОЕ МЕНЮ */
+.fb-dash-sidebar { 
+    width: 270px; 
+    background: #121418; 
+    border-right: 1px solid rgba(255, 255, 255, 0.05); 
+    display: flex; 
+    flex-direction: column; 
+    flex-shrink: 0; 
 }
 
-.admin-brand-top {
-    height: 68px;
-    padding: 0 22px;
-    display: flex;
-    align-items: center;
-    font-size: 16px;
-    font-weight: 700;
-    color: #ffffff;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+.fb-dash-logo { 
+    padding: 35px 30px; 
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
 }
 
-.admin-nav {
-    padding: 16px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
+.fb-dash-logo-title { 
+    font-size: 22px; 
+    font-weight: 700; 
+    letter-spacing: -0.5px; 
 }
 
-.admin-nav-item {
-    width: 100%;
-    border: none;
-    background: transparent;
-    color: #9ca3af;
-    padding: 12px 22px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    text-align: left;
-    cursor: pointer;
-    border-left: 3px solid transparent;
-    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+.fb-logo-orange { color: #f59e0b; }
+.fb-logo-white { color: #ffffff; }
+
+.fb-dash-logo-sub { 
+    font-size: 11px; 
+    color: #64748b; 
+    letter-spacing: 2px; 
+    text-transform: uppercase; 
+    margin-top: 5px; 
 }
 
-.admin-nav-item:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.03);
+.fb-dash-menu { 
+    flex: 1; 
+    padding: 25px 15px; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 8px; 
 }
 
-.admin-nav-item.is-active {
-    color: #eab308;
-    background: rgba(234, 179, 8, 0.08);
-    border-left-color: #eab308;
+.fb-dash-link { 
+    display: flex; 
+    align-items: center; 
+    gap: 14px; 
+    padding: 14px 18px; 
+    color: #94a3b8; 
+    text-decoration: none; 
+    font-size: 14px; 
+    font-weight: 500; 
+    border-radius: 10px; 
+    transition: all 0.2s ease; 
 }
 
-.admin-nav-badge {
-    font-weight: 700;
-    font-size: 13px;
-    color: inherit;
-    min-width: 18px;
-    text-align: center;
+.fb-dash-link:hover { 
+    background: rgba(245, 158, 11, 0.08); 
+    color: #f59e0b; 
 }
 
-.admin-nav-icon {
+.fb-dash-link.is-active { 
+    background: rgba(245, 158, 11, 0.12); 
+    color: #f59e0b; 
+    border-left: 3px solid #f59e0b; 
+}
+
+.fb-dash-link i { 
+    width: 20px; 
+    text-align: center; 
+    font-size: 16px; 
+}
+
+.fb-dash-role { 
+    padding: 25px 30px; 
+    border-top: 1px solid rgba(255, 255, 255, 0.05); 
+    font-size: 12px; 
+    color: #64748b; 
+    text-transform: uppercase; 
+    letter-spacing: 2px; 
+    font-weight: 600; 
+}
+
+/* ПРАВАЯ ЧАСТЬ */
+.fb-dash-main { 
+    flex: 1; 
+    display: flex; 
+    flex-direction: column; 
+    overflow-y: auto; 
+}
+
+.fb-dash-header { 
+    height: 75px; 
+    display: flex; 
+    justify-content: flex-end; 
+    align-items: center; 
+    padding: 0 40px; 
+    background: #121418; 
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
+}
+
+.fb-dash-user-wrap { 
+    display: flex; 
+    align-items: center; 
+    gap: 20px; 
+}
+
+.fb-dash-user-name { 
+    font-size: 14px; 
+    font-weight: 600; 
+    color: #f1f5f9; 
+}
+
+.fb-dash-logout { 
+    width: 38px; 
+    height: 38px; 
+    background: rgba(255, 255, 255, 0.03); 
+    border: 1px solid rgba(255, 255, 255, 0.08); 
+    border-radius: 10px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    color: #94a3b8; 
+    text-decoration: none; 
+    transition: 0.2s; 
+}
+
+.fb-dash-logout:hover { 
+    background: rgba(239, 68, 68, 0.1); 
+    color: #ef4444; 
+    border-color: rgba(239, 68, 68, 0.2); 
+}
+
+/* КОНТЕНТ */
+.fb-dash-content { 
+    padding: 50px 60px; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: flex-start; 
+    gap: 40px; 
+    flex-wrap: wrap; 
+}
+
+.fb-dash-left { 
+    flex: 1; 
+    min-width: 300px; 
+    max-width: 650px; 
+}
+
+.fb-dash-greeting { 
+    font-size: 42px; 
+    font-weight: 700; 
+    line-height: 1.2; 
+    color: #ffffff; 
+    margin-bottom: 25px; 
+    letter-spacing: -1px; 
+}
+
+.fb-dash-beta-box { 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 10px; 
+    background: rgba(59, 130, 246, 0.1); 
+    border: 1px solid rgba(59, 130, 246, 0.3); 
+    color: #60a5fa; 
+    padding: 6px 16px; 
+    border-radius: 20px; 
+    font-size: 13px; 
+    font-weight: 600; 
+    margin-bottom: 30px; 
+}
+
+.fb-dash-note-box { 
+    background: #161b22; 
+    border: 1px solid rgba(255, 255, 255, 0.05); 
+    border-radius: 14px; 
+    padding: 30px; 
+    position: relative; 
+    border-left: 4px solid #f59e0b; 
+}
+
+.fb-dash-note-text { 
+    font-size: 15px; 
+    line-height: 1.7; 
+    color: #cbd5e1; 
+    margin-bottom: 15px; 
+    font-weight: 400; 
+}
+
+.fb-dash-note-sign { 
+    font-size: 14px; 
+    font-weight: 600; 
+    color: #f59e0b; 
+    font-style: italic; 
+}
+
+/* БЛОК С ФОТО */
+.fb-dash-right { 
+    flex-shrink: 0; 
+    width: 380px; 
+}
+
+.fb-dash-photo-frame { 
+    width: 100%; 
+    height: 480px; 
+    background: #161b22; 
+    border-radius: 20px; 
+    border: 1px solid rgba(255, 255, 255, 0.05); 
+    overflow: hidden; 
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+}
+
+.fb-dash-photo-frame img { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; 
+}
+
+/* Заглушка, если нет фото */
+.fb-photo-placeholder {
+    color: #475569;
     font-size: 14px;
-    min-width: 18px;
     text-align: center;
-}
-
-.admin-sidebar-footer {
-    padding: 18px 22px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    text-align: center;
-}
-
-.admin-role-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: #ffffff;
-}
-
-.admin-role-sub {
-    font-size: 11px;
-    color: #9ca3af;
-    margin-top: 2px;
-}
-
-.admin-main-wrapper {
-    flex: 1;
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    min-width: 0;
-}
-
-.admin-topbar {
-    height: 68px;
-    padding: 0 28px;
-    display: flex;
     align-items: center;
-    justify-content: flex-end;
+    gap: 15px;
 }
 
-.admin-logout-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    background: #1f221d;
-    border: 1px solid rgba(234, 179, 8, 0.25);
-    color: #eab308;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    transition: background-color 0.2s, border-color 0.2s;
-}
-
-.admin-logout-btn:hover {
-    background: rgba(234, 179, 8, 0.14);
-    border-color: #eab308;
-}
-
-.admin-content {
-    padding: 8px 28px 36px;
-}
-
-.admin-section {
-    display: none;
-}
-
-.admin-section.is-visible {
-    display: block;
-}
-
-/* Карточки статистики */
-.admin-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(260px, 1fr));
-    gap: 24px;
-    max-width: 1160px;
-}
-
-.admin-stat-card {
-    background: #191916;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 14px;
-    padding: 24px 26px 28px;
-    min-height: 225px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.admin-stat-card h3 {
-    margin: 0 0 8px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #ffffff;
-}
-
-.admin-stat-desc {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.45;
-    color: #9ca3af;
-}
-
-.admin-stat-value {
-    margin-top: 28px;
-    text-align: center;
-    font-size: 56px;
-    font-weight: 700;
-    line-height: 1;
-    color: #ffffff;
-}
-
-/* Блоки жалоб и предложений */
-.admin-panel-card {
-    background: #191916;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 14px;
-    padding: 24px 28px;
-    max-width: 1120px;
-}
-
-.admin-panel-title {
-    margin: 0 0 6px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #ffffff;
-}
-
-.admin-panel-subtitle {
-    margin: 0 0 22px;
-    font-size: 12px;
-    color: #9ca3af;
-}
-
-.admin-table-wrap {
-    overflow-x: auto;
-}
-
-.admin-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-}
-
-.admin-table th {
-    padding: 12px 14px;
-    font-size: 13px;
-    font-weight: 700;
-    color: #ffffff;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    white-space: nowrap;
-}
-
-.admin-table td {
-    padding: 14px;
-    font-size: 13px;
-    color: #e5e7eb;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-}
-
-.admin-empty-row td {
-    height: 76px;
-    border-bottom: none;
-}
-
-.admin-offers-card {
-    min-height: 230px;
-}
-
-.admin-dev-placeholder {
-    padding: 52px 16px 28px;
-    text-align: center;
-    font-size: 28px;
-    font-weight: 700;
-    color: #ffffff;
-}
-
-@media (max-width: 960px) {
-    .admin-stats-grid {
-        grid-template-columns: 1fr;
-    }
+.fb-photo-placeholder i {
+    font-size: 40px;
+    opacity: 0.5;
 }

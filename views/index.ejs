@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Frames/Between — <%= [lastName, firstName].filter(Boolean).join(' ') %></title>
+    <title>Frames/Between — Кабинет</title>
     <link rel="stylesheet" href="/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="fb-dash-body">
     <div class="fb-dash-shell">
+        <!-- САЙДБАР -->
         <aside class="fb-dash-sidebar">
             <div class="fb-dash-logo">
                 <div class="fb-dash-logo-title">
@@ -20,8 +21,8 @@
 
             <nav class="fb-dash-menu">
                 <a href="/dashboard" class="fb-dash-link is-active">
-                    <span class="fb-dash-badge">FB</span>
-                    <span>FramesBeetwen</span>
+                    <i class="fa-solid fa-border-all"></i>
+                    <span>FramesBetween</span>
                 </a>
                 <a href="/portfolio" class="fb-dash-link">
                     <i class="fa-regular fa-image"></i>
@@ -54,6 +55,7 @@
             </div>
         </aside>
 
+        <!-- ОСНОВНАЯ ЧАСТЬ -->
         <div class="fb-dash-main">
             <header class="fb-dash-header">
                 <div class="fb-dash-user-wrap">
@@ -88,6 +90,11 @@
                     <div class="fb-dash-photo-frame">
                         <% if (typeof heroImage !== 'undefined' && heroImage) { %>
                             <img src="<%= heroImage %>" alt="<%= [lastName, firstName].filter(Boolean).join(' ') %>">
+                        <% } else { %>
+                            <div class="fb-photo-placeholder">
+                                <i class="fa-regular fa-image"></i>
+                                <span>Здесь будет ваше фото</span>
+                            </div>
                         <% } %>
                     </div>
                 </div>
