@@ -1,21 +1,13 @@
+require('dotenv').config();
+
 const { Pool } = require('pg');
 
-// Настройки подключения к вашей базе
 const pool = new Pool({
-  user: 'postgres',             // ваш пользователь
-  host: 'localhost',
-  database: 'photo_studio',     // имя вашей базы
-  password: '39k02l30fl',       // ВАЖНО: замените на ваш пароль от postgres!
-  port: 5432,
-});
-
-// Проверка подключения
-pool.connect((err, client, release) => {
-  if (err) {
-    return console.error('Ошибка подключения к БД:', err.stack);
-  }
-  console.log('✅ Успешное подключение к базе данных photo_studio!');
-  release();
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    database: process.env.DB_NAME,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD
 });
 
 module.exports = pool;

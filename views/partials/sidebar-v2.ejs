@@ -1,0 +1,20 @@
+<aside class="sidebar-v2">
+    <nav aria-label="Личный кабинет фотографа">
+        <% const menu = [
+            ['dashboard','/dashboard','Главная','PA'],
+            ['portfolio','/portfolio','Портфолио','M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M10 11v3h4v-3'],
+            ['clients','/clients','Клиенты','M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 20v-2a6 6 0 0 1 12 0v2z M15 6a3 3 0 0 1 0 6 M17 14a5 5 0 0 1 4 4v2'],
+            ['galleries','/galleries','Галереи','M3 4h16v14H3z M7 8h1 M3 15l5-5 4 4 3-3 4 4 M7 21h15V8'],
+            ['statistics','/statistics','Аналитика','M3 21h18 M5 17v-5h3v5 M11 17v-8h3v8 M17 17V5h3v12 M3 8l6-4 4 1 7-3'],
+            ['settings','/settings','Настройки','M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M10 2h4l1 3 3 1 3 3-1 3 1 3-3 3-3 1-1 3h-4l-1-3-3-1-3-3 1-3-1-3 3-3 3-1z']
+        ]; %>
+        <% menu.forEach(([key, href, label, icon]) => { %>
+            <a href="<%= href %>" class="sidebar-link<%= active === key ? ' active' : '' %>" <%- active === key ? 'aria-current="page"' : '' %>>
+                <% if (icon === 'PA') { %><span class="nav-initial">PA</span><% } else { %>
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<%= icon %>"/></svg>
+                <% } %>
+                <span><%= label %></span>
+            </a>
+        <% }); %>
+    </nav>
+</aside>

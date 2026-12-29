@@ -1,0 +1,16 @@
+<%- include('partials/head-v2', { title }) %>
+<body class="workspace">
+    <%- include('partials/header-v2') %>
+    <div class="workspace-layout <%= photographer ? '' : 'without-sidebar' %>">
+        <% if (photographer) { %><%- include('partials/sidebar-v2', { active }) %><% } %>
+        <main class="workspace-main">
+            <h1 class="section-title"><%= title %></h1>
+            <section class="panel">
+                <h2>Раздел подключается</h2>
+                <p>Вход выполнен успешно. Этот раздел будет реализован на следующем этапе.</p>
+                <% if (photographer) { %><a href="/dashboard" class="small-button">На главную</a><% } %>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,456 @@
+
+<%- include('partials/head-v2', {
+    title: 'Редактирование портфолио'
+}) %>
+
+<body class="workspace">
+
+    <%- include('partials/header-v2') %>
+
+    <div class="workspace-layout">
+
+        <%- include('partials/sidebar-v2', {active}) %>
+
+        <main class="workspace-main portfolio-page">
+
+            <div class="portfolio-heading">
+
+                <h1 class="section-title">
+                    Редактирование портфолио
+                </h1>
+
+                <a class="portfolio-secondary" href="/portfolio">
+                    ← Просмотр
+                </a>
+
+            </div>
+
+            <% if (flash) { %>
+
+                <div
+                    class="settings-flash <%= flash.type %>"
+                    role="status"
+                >
+                    <%= flash.message %>
+                </div>
+
+            <% } %>
+
+            <nav class="portfolio-actions">
+
+                <a class="settings-primary" href="#photos">
+                    Изменить обложку
+                </a>
+
+                <a class="settings-primary" href="#about">
+                    О себе
+                </a>
+
+                <a class="settings-primary" href="#services">
+                    Услуги
+                </a>
+
+                <a class="settings-primary" href="#photos">
+                    Снимки
+                </a>
+
+            </nav>
+
+            <!-- Редактирование описания -->
+
+            <section class="settings-panel" id="about">
+
+                <h2>О себе</h2>
+
+                <form
+                    class="settings-form"
+                    method="post"
+                    action="/portfolio/details"
+                >
+
+                    <input
+                        type="hidden"
+                        name="_csrf"
+                        value="<%= csrfToken %>"
+                    >
+
+                    <label>
+                        Название
+
+                        <input
+                            required
+                            maxlength="150"
+                            name="name"
+                            value="<%= portfolio.name %>"
+                        >
+                    </label>
+
+                    <label>
+                        Описание
+
+                        <textarea
+                            name="description"
+                            maxlength="10000"
+                            rows="6"
+                        ><%= portfolio.description || '' %></textarea>
+
+                    </label>
+
+                    <div>
+                        <button class="settings-primary">
+                            Сохранить текст
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- Управление снимками -->
+
+            <section class="settings-panel" id="photos">
+
+                <h2>Снимки портфолио</h2>
+
+                <p class="settings-muted">
+                    Перемещайте снимки мышью или кнопками.
+                    Удаление из портфолио не удаляет исходный файл.
+                </p>
+
+                <div class="portfolio-grid" id="sortable-photos">
+
+                    <% photos.forEach(s => { %>
+
+                        <article
+                            class="portfolio-photo"
+                            draggable="true"
+                            data-id="<%= s.photo_id %>"
+                        >
+
+                            <figure class="portfolio-tile">
+
+                                <img
+                                    src="/portfolio/photos/<%= s.photo_id %>/image"
+                                    alt="Снимок"
+                                    onerror="this.hidden=true"
+                                >
+
+                                <span>
+                                    Файл недоступен
+                                </span>
+
+                                <% if (s.is_portfolio_cover) { %>
+                                    <b>Обложка</b>
+                                <% } %>
+
+                            </figure>
+
+                            <div class="portfolio-photo-actions">
+
+                                <button
+                                    type="button"
+                                    class="portfolio-secondary"
+                                    data-move="-1"
+                                    aria-label="Переместить назад"
+                                >
+                                    ←
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="portfolio-secondary"
+                                    data-move="1"
+                                    aria-label="Переместить вперёд"
+                                >
+                                    →
+                                </button>
+
+                                <form
+                                    method="post"
+                                    action="/portfolio/photos/<%= s.photo_id %>/cover"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="_csrf"
+                                        value="<%= csrfToken %>"
+                                    >
+
+                                    <button
+                                        class="portfolio-secondary"
+                                        <%= s.is_portfolio_cover ? 'disabled' : '' %>
+                                    >
+                                        Обложка
+                                    </button>
+
+                                </form>
+
+                                <form
+                                    method="post"
+                                    action="/portfolio/photos/<%= s.photo_id %>/remove"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="_csrf"
+                                        value="<%= csrfToken %>"
+                                    >
+
+                                    <button class="portfolio-remove">
+                                        Убрать
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </article>
+
+                    <% }) %>
+
+                </div>
+
+                <% if (photos.length) { %>
+
+                    <form method="post" action="/portfolio/sort">
+
+                        <input
+                            type="hidden"
+                            name="_csrf"
+                            value="<%= csrfToken %>"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="photoIds"
+                            id="photo-order"
+                            value="<%= photos.map(s => s.photo_id).join(',') %>"
+                        >
+
+                        <button
+                            class="settings-primary"
+                            id="save-order"
+                            disabled
+                        >
+                            Сохранить порядок
+                        </button>
+
+                    </form>
+
+                <% } %>
+
+                <!-- Загрузка фотографий -->
+
+                <h3>Загрузить с компьютера</h3>
+
+                <form
+                    id="portfolio-upload"
+                    class="settings-form"
+                    enctype="multipart/form-data"
+                    method="post"
+                    action="/portfolio/upload"
+                >
+
+                    <label>
+                        Фотографии
+
+                        <input
+                            type="file"
+                            name="photos"
+                            accept="image/jpeg,image/png,image/webp"
+                            multiple
+                            required
+                        >
+
+                    </label>
+
+                    <p class="settings-muted">
+                        Количество фотографий не ограничено.
+                        Размер каждого файла — до 10 МБ.
+                        Форматы: JPG, PNG, WEBP.
+                        Загружайте только снимки,
+                        которые вправе публиковать.
+                    </p>
+
+                    <button
+                        class="settings-primary"
+                        type="submit"
+                    >
+                        + Загрузить фотографии
+                    </button>
+
+                    <progress
+                        id="upload-progress"
+                        value="0"
+                        max="100"
+                        style="width:100%"
+                        hidden
+                    ></progress>
+
+                    <p id="upload-feedback" role="status"></p>
+
+                </form>
+
+                <!-- Добавление из галерей -->
+
+                <h3>Добавить из галерей</h3>
+
+                <p class="settings-muted">
+                    Только снимки с разрешением клиента
+                    на публикацию.
+                </p>
+
+                <div class="portfolio-grid">
+
+                    <% available.forEach(s => { %>
+
+                        <article
+                            class="portfolio-photo"
+                            style="display:none"
+                        >
+
+                            <figure class="portfolio-tile">
+
+                                <img
+                                    src="/portfolio/photos/<%= s.photo_id %>/image"
+                                    alt="Снимок"
+                                    onload="this.closest('article').style.display='grid'"
+                                    onerror="this.closest('article').remove()"
+                                >
+
+                            </figure>
+
+                            <p><%= s.gallery_name %></p>
+
+                            <form method="post" action="/portfolio/add">
+
+                                <input
+                                    type="hidden"
+                                    name="_csrf"
+                                    value="<%= csrfToken %>"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="photoId"
+                                    value="<%= s.photo_id %>"
+                                >
+
+                                <button class="settings-primary">
+                                    + Добавить
+                                </button>
+
+                            </form>
+
+                        </article>
+
+                    <% }) %>
+
+                    <% if (!available.length) { %>
+
+                        <p class="settings-muted">
+                            Нет доступных снимков.
+                        </p>
+
+                    <% } %>
+
+                </div>
+
+            </section>
+
+            <!-- Категории и стоимость услуг -->
+
+            <section class="settings-panel" id="services">
+
+                <h2>Услуги</h2>
+
+                <p class="settings-muted">
+                    Категории и цены автоматически
+                    берутся из настроек.
+                </p>
+
+                <div class="portfolio-services">
+
+                    <% categories.forEach(c => { %>
+
+                        <article>
+
+                            <h3><%= c.name %></h3>
+
+                            <p>
+                                <%= Number(c.price).toLocaleString('ru-RU') %>
+                                ₽ · <%= c.duration_hours %> ч
+                            </p>
+
+                        </article>
+
+                    <% }) %>
+
+                </div>
+
+                <a href="/settings?tab=categories">
+                    Управлять категориями →
+                </a>
+
+            </section>
+
+            <!-- Публикация портфолио -->
+
+            <section class="settings-panel">
+
+                <h2>Публикация</h2>
+
+                <p class="settings-muted">
+                    <%= portfolio.status === 'published'
+                        ? 'Портфолио доступно по публичной ссылке.'
+                        : 'Портфолио пока видно только вам.'
+                    %>
+                </p>
+
+                <form method="post" action="/portfolio/status">
+
+                    <input
+                        type="hidden"
+                        name="_csrf"
+                        value="<%= csrfToken %>"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="status"
+                        value="<%= portfolio.status === 'published' ? 'draft' : 'published' %>"
+                    >
+
+                    <button class="settings-primary">
+
+                        <%= portfolio.status === 'published'
+                            ? 'Снять с публикации'
+                            : 'Опубликовать'
+                        %>
+
+                    </button>
+
+                </form>
+
+                <% if (portfolio.status === 'published') { %>
+
+                    <a
+                        href="/p/<%= portfolio.portfolio_id %>"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        Открыть публичную страницу ↗
+                    </a>
+
+                <% } %>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="/v2/portfolio.js" defer></script>
+
+</body>
+</html>

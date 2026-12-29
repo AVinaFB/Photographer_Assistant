@@ -1,0 +1,17 @@
+<%- include('partials/head-v2', { title: 'Вход в галерею' }) %>
+<body class="auth-page">
+ <main class="auth-card login-card">
+  <h1>Вход в галерею</h1>
+  <p>Введите почту и пароль вашего клиентского аккаунта.</p>
+  <% if (user) { %><p>Сейчас вы вошли как <%= user.firstName %> <%= user.lastName %>. После успешного входа аккаунт будет переключён.</p><% } %>
+  <form action="/gallery-login/<%= galleryId %>" method="post" class="auth-form">
+   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+   <% if (error) { %><p class="form-error" role="alert"><%= error %></p><% } %>
+   <label class="field">Электронная почта<input type="email" name="email" autocomplete="username" maxlength="255" required value="<%= email %>"></label>
+   <label class="field">Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+   <button type="submit" class="auth-button">Открыть галерею</button>
+  </form>
+  <p class="auth-footer"><a href="/">На главную</a></p>
+ </main>
+</body>
+</html>

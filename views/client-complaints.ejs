@@ -1,0 +1,19 @@
+<%- include('partials/head-v2',{title:'Мои жалобы'}) %>
+<link rel="stylesheet" href="/v2/client-area.css">
+<body>
+<%- include('partials/client-header',{active}) %>
+<main class="client-area">
+<h1>Мои жалобы</h1>
+<p>Здесь отображается ход рассмотрения ваших обращений. Ответ администратор направит на вашу электронную почту.</p>
+<% if(flash){ %><p class="client-notice"><%= flash %></p><% } %>
+<% const labels={new:'Новая',in_progress:'В работе',resolved:'Решена',rejected:'Отказано'}; %>
+<% complaints.forEach(c=>{ %>
+<section class="settings-panel" style="overflow-wrap:anywhere">
+<div class="client-row"><h2>№<%= c.complaint_id %> · <%= c.title %></h2><strong style="color:var(--accent)"><%= labels[c.status] || c.status %></strong></div>
+<p>Фотограф: <%= c.first_name %> <%= c.last_name %></p>
+<% if(c.created_at){ %><p>Дата обращения: <%= new Date(c.created_at).toLocaleDateString('ru-RU') %></p><% } %>
+<p style="white-space:pre-wrap"><%= c.description %></p>
+</section>
+<% }) %>
+<% if(!complaints.length){ %><p>У вас пока нет жалоб.</p><a href="/client/photographers">Перейти к фотографам</a><% } %>
+</main></body></html>

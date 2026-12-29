@@ -1,36 +1,31 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Вход - ELIZA VANCE</title>
-    <link rel="stylesheet" href="/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
-</head>
-<body class="login-body">
-    <div class="login-container">
-        <h2>ВХОД В СИСТЕМУ</h2>
-        <p>Введите данные вашего аккаунта</p>
-        
-        <% if (typeof error !== 'undefined' && error) { %>
-            <div class="error-msg"><%= error %></div>
-        <% } %>
-
-        <form action="/login" method="POST">
-            <div class="input-group">
-                <label>Email</label>
-                <input type="email" name="email" required placeholder="eliza@example.com">
-            </div>
-            <div class="input-group">
-                <label>Пароль</label>
-                <input type="password" name="password" required placeholder="••••••••">
-            </div>
-            <button type="submit" class="btn-gold">ВОЙТИ</button>
+<%- include('partials/head-v2', { title: 'Вход в систему' }) %>
+<body class="auth-page">
+    <main class="auth-card login-card">
+        <h1>Вход в систему</h1>
+        <% if(complaint){ %><p style="margin:0 0 24px;font-size:17px;text-align:center;">Чтобы оставить жалобу на фотографа, войдите в аккаунт клиента. Если у вас ещё нет аккаунта, зарегистрируйтесь.</p><% } %>
+        <form action="/login<%= complaint ? '?complaint='+complaint : '' %>" method="post" class="auth-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <% if (error) { %><p class="form-error" role="alert"><%= error %></p><% } %>
+            <label class="field">Email
+                <input type="email" name="email" autocomplete="username" required maxlength="255" value="<%= email %>">
+            </label>
+            <label class="field">Пароль
+                <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <% if (chooseRole) { %>
+            <label class="field">Тип аккаунта
+                <select name="role" required>
+                    <option value="">Выберите роль</option>
+                    <option value="photographer">Фотограф</option>
+                    <option value="client">Клиент</option>
+                    <option value="admin">Администратор</option>
+                </select>
+            </label>
+            <% } %>
+            <button type="submit" class="auth-button">Войти</button>
         </form>
-
-        <div class="auth-links">
-            <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
-        </div>
-    </div>
+        <p class="auth-footer">Нет аккаунта? <a href="/register<%= complaint ? '?complaint='+complaint : '' %>">Зарегистрироваться</a></p>
+        <% if(complaint){ %><p class="auth-footer" style="margin-top:20px;"><a href="/p/<%= complaint %>">← Вернуться в портфолио</a></p><% } %>
+    </main>
 </body>
 </html>

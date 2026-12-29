@@ -1,180 +1,133 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Настройки — Frames/Between</title>
-    <link rel="stylesheet" href="/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .settings-container {
-            padding: 40px;
-            max-width: 1000px;
-        }
-        .settings-section {
-            background: #161b22;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            padding: 30px;
-            margin-bottom: 30px;
-        }
-        .settings-section h2 {
-            font-size: 20px;
-            margin-bottom: 20px;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .form-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
-        .form-row > * { flex: 1; min-width: 150px; }
-        
-        input, textarea {
-            width: 100%;
-            padding: 12px 16px;
-            background: #0f131a;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            color: #fff;
-            font-family: 'Montserrat', sans-serif;
-        }
-        input:focus, textarea:focus { outline: none; border-color: #eab308; }
-        textarea { resize: vertical; min-height: 42px; }
-
-        .item-list { list-style: none; padding: 0; margin: 20px 0 0 0; }
-        .item-card {
-            background: #0f131a;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.03);
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-        }
-        .item-card h4 { color: #eab308; font-size: 16px; margin-bottom: 5px; }
-        .item-card p { color: #94a3b8; font-size: 13px; margin: 0 0 8px 0; line-height: 1.4; }
-        .item-meta { font-size: 12px; color: #64748b; display: flex; gap: 15px; }
-        
-        .btn-delete {
-            background: rgba(239, 68, 68, 0.1); color: #ef4444; border: none;
-            width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; transition: 0.2s;
-        }
-        .btn-delete:hover { background: #ef4444; color: #fff; }
-    </style>
-</head>
-<body class="fb-dash-body">
-    <div class="fb-dash-shell">
-        <!-- САЙДБАР -->
-        <aside class="fb-dash-sidebar">
-            <div class="fb-dash-logo">
-                <div class="fb-dash-logo-title">
-                    <span class="fb-logo-orange">Frames</span><span class="fb-logo-white">/Between</span>
-                </div>
-                <div class="fb-dash-logo-sub">Веб-сайт для фотографов</div>
+<%- include('partials/head-v2', { title: 'Настройки' }) %>
+<body class="workspace">
+    <%- include('partials/header-v2') %>
+    <div class="workspace-layout">
+        <%- include('partials/sidebar-v2', { active }) %>
+        <main class="workspace-main settings-page">
+            <div class="settings-heading">
+                <h1 class="section-title">Настройки</h1>
+                <p class="settings-muted">Управляйте личными данными и параметрами работы.</p>
             </div>
-            <nav class="fb-dash-menu">
-                <a href="/dashboard" class="fb-dash-link"><i class="fa-solid fa-border-all"></i> <span>FramesBetween</span></a>
-                <a href="/portfolio" class="fb-dash-link"><i class="fa-regular fa-image"></i> <span>Портфолио</span></a>
-                <a href="#" class="fb-dash-link"><i class="fa-regular fa-calendar"></i> <span>Календарь</span></a>
-                <a href="/clients" class="fb-dash-link"><i class="fa-solid fa-users"></i> <span>Клиенты</span></a>
-                <a href="/galleries" class="fb-dash-link"><i class="fa-regular fa-images"></i> <span>Галереи</span></a>
-                <a href="#" class="fb-dash-link"><i class="fa-solid fa-chart-simple"></i> <span>Аналитика</span></a>
-                <a href="/settings" class="fb-dash-link is-active"><i class="fa-solid fa-gear"></i> <span>Настройки</span></a>
+            <nav class="settings-tabs" aria-label="Разделы настроек">
+                <% [['profile','Личные данные'],['categories','Категории фотосъёмок'],['gallery','Настройки галерей'],['security','Безопасность']].forEach(([key,label]) => { %>
+                    <a href="/settings?tab=<%= key %>" class="<%= tab === key ? 'active' : '' %>" <%- tab === key ? 'aria-current="page"' : '' %>><%= label %></a>
+                <% }) %>
             </nav>
-            <div class="fb-dash-role">Фотограф</div>
-        </aside>
-
-        <!-- ОСНОВНАЯ ЧАСТЬ -->
-        <div class="fb-dash-main">
-            <header class="fb-dash-header">
-                <div class="fb-dash-user-wrap">
-                    <span class="fb-dash-user-name"><%= [lastName, firstName].filter(Boolean).join(' ') %></span>
-                    <a href="/logout" class="fb-dash-logout" title="Выйти из аккаунта">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    </a>
-                </div>
-            </header>
-
-            <div class="settings-container">
-                <h1 style="font-size: 32px; margin-bottom: 30px; color: #fff;">Настройки профиля</h1>
-
-                <!-- БЛОК 1: КАТЕГОРИИ -->
-                <div class="settings-section">
-                    <h2><i class="fa-solid fa-tags" style="color: #eab308;"></i> Справочник категорий (Типы съемок)</h2>
-                    <p style="color: #94a3b8; font-size: 14px; margin-bottom: 20px;">Здесь создаются общие направления (например, Свадьба, Портрет).</p>
-
-                    <form action="/settings/category/add" method="POST">
-                        <div class="form-row">
-                            <input type="text" name="title" placeholder="Название категории (обязательно)" required>
-                            <input type="text" name="description" placeholder="Краткое описание (необязательно)">
-                            <button type="submit" class="pf-btn-yellow" style="flex: 0 0 auto;">Добавить</button>
+            <% if (flash) { %>
+                <div class="settings-flash <%= flash.type === 'success' ? 'success' : 'error' %>" role="<%= flash.type === 'success' ? 'status' : 'alert' %>"><%= flash.message %></div>
+            <% } %>
+            <% if (tab === 'profile') { const form = flash?.values || profile; %>
+                <section class="settings-panel">
+                    <header class="settings-panel-heading"><div><h2>Личные данные</h2><p class="settings-muted">Контактная информация фотографа</p></div></header>
+                    <form method="post" action="/settings/profile" class="settings-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="settings-form-grid">
+                            <label>Имя <span class="required-star">*</span>
+                                <input type="text" name="firstName" autocomplete="given-name" maxlength="100" required value="<%= form.first_name %>">
+                            </label>
+                            <label>Фамилия <span class="required-star">*</span>
+                                <input type="text" name="lastName" autocomplete="family-name" maxlength="100" required value="<%= form.last_name %>">
+                            </label>
+                            <label>Email <span class="required-star">*</span>
+                                <input type="email" name="email" autocomplete="email" maxlength="255" required value="<%= form.email %>">
+                            </label>
+                            <label>Телефон
+                                <input type="tel" name="phone" autocomplete="tel" maxlength="20" value="<%= form.phone || '' %>" placeholder="+7 (___) ___-__-__">
+                            </label>
                         </div>
+                        <label class="settings-password-check">Текущий пароль
+                            <input type="password" name="currentPassword" autocomplete="current-password" placeholder="Только при изменении email">
+                            <small>Необходим только при изменении электронной почты.</small>
+                        </label>
+                        <div class="settings-actions"><button class="settings-primary" type="submit">Сохранить изменения</button></div>
                     </form>
-
-                    <ul class="item-list">
-                        <% if (categories.length > 0) { %>
-                            <% categories.forEach(cat => { %>
-                                <li class="item-card" style="align-items: center;">
-                                    <div>
-                                        <h4 style="margin: 0; color: #fff;"><%= cat.title %></h4>
-                                        <% if (cat.description) { %><p style="margin: 4px 0 0 0; font-size: 12px;"><%= cat.description %></p><% } %>
-                                    </div>
-                                    <form action="/settings/category/<%= cat.category_id %>/delete" method="POST" style="margin: 0;" onsubmit="return confirm('Удалить категорию?');">
-                                        <button type="submit" class="btn-delete"><i class="fa-regular fa-trash-can"></i></button>
-                                    </form>
-                                </li>
-                            <% }) %>
-                        <% } else { %>
-                            <li style="color: #64748b; font-size: 14px; font-style: italic;">Нет добавленных категорий.</li>
-                        <% } %>
-                    </ul>
-                </div>
-
-                <!-- БЛОК 2: УСЛУГИ -->
-                <div class="settings-section">
-                    <h2><i class="fa-solid fa-camera" style="color: #eab308;"></i> Услуги (Пакеты)</h2>
-                    <p style="color: #94a3b8; font-size: 14px; margin-bottom: 20px;">Конкретные предложения с ценами и длительностью.</p>
-
-                    <form action="/settings/service/add" method="POST">
-                        <div class="form-row">
-                            <input type="text" name="title" placeholder="Название услуги (обязательно)" required>
-                            <input type="number" name="price" placeholder="Цена (₽)" step="0.01">
-                            <input type="number" name="duration_minutes" placeholder="Длительность (мин)">
+                </section>
+            <% } else if (tab === 'categories') { %>
+                <section class="settings-panel">
+                    <header class="settings-panel-heading">
+                        <div><h2>Категории фотосъёмок</h2><p class="settings-muted">Название, длительность и базовая стоимость услуг</p></div>
+                        <a class="settings-primary" href="/settings?tab=categories&amp;new=1">+ Добавить категорию</a>
+                    </header>
+                    <% if (creating || editing) { const form = flash?.values || editing || {}; %>
+                        <div class="category-editor">
+                            <div class="settings-panel-heading"><h3><%= editing ? 'Редактирование категории' : 'Создание категории' %></h3><a href="/settings?tab=categories" class="settings-text-link">Закрыть</a></div>
+                            <form method="post" action="<%= editing ? '/settings/categories/' + editing.category_id + '/edit' : '/settings/categories/create' %>" class="settings-form">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <label>Название <span class="required-star">*</span>
+                                    <input name="name" required maxlength="100" value="<%= form.name || '' %>" placeholder="Например, семейная фотосъёмка">
+                                </label>
+                                <label>Описание
+                                    <textarea name="description" rows="3" maxlength="5000" placeholder="Что входит в съёмку"><%= form.description || '' %></textarea>
+                                </label>
+                                <div class="settings-form-grid">
+                                    <label>Длительность, ч <span class="required-star">*</span>
+                                        <input type="number" name="durationHours" min="0.01" max="999.99" step="0.01" required value="<%= form.duration_hours || '' %>" placeholder="1.5">
+                                    </label>
+                                    <label>Стоимость, ₽ <span class="required-star">*</span>
+                                        <input type="number" name="price" step="0.01" min="0" max="9999999999.99" required value="<%= form.price ?? '' %>" placeholder="5000">
+                                    </label>
+                                </div>
+                                <div class="settings-actions">
+                                    <a class="settings-secondary" href="/settings?tab=categories">Отмена</a>
+                                    <button type="submit" class="settings-primary"><%= editing ? 'Сохранить' : 'Создать категорию' %></button>
+                                </div>
+                            </form>
                         </div>
-                        <div class="form-row">
-                            <input type="text" name="description" placeholder="Описание (необязательно)" style="flex: 1;">
-                            <button type="submit" class="pf-btn-yellow" style="flex: 0 0 auto;">Добавить услугу</button>
+                    <% } %>
+                    <% if (!categories.length) { %>
+                        <div class="settings-empty"><h3>Категорий пока нет</h3><p>Добавьте первую категорию, чтобы создавать заказы на фотосъёмку.</p></div>
+                    <% } else { %>
+                        <div class="settings-table-scroll">
+                            <table class="settings-table">
+                                <thead><tr><th>Название</th><th>Длительность</th><th>Стоимость</th><th>Заказы</th><th>Действия</th></tr></thead>
+                                <tbody>
+                                <% categories.forEach(c => { %>
+                                    <tr>
+                                        <td><strong><%= c.name %></strong><% if(c.description) { %><small><%= c.description %></small><% } %></td>
+                                        <td><%= Number(c.duration_hours).toLocaleString('ru-RU') %> ч</td>
+                                        <td><%= Number(c.price).toLocaleString('ru-RU', {maximumFractionDigits:2}) %> ₽</td>
+                                        <td><%= c.order_count %></td>
+                                        <td>
+                                            <div class="category-actions">
+                                                <a class="icon-button" href="/settings?tab=categories&amp;edit=<%= c.category_id %>" title="Редактировать" aria-label="Редактировать <%= c.name %>">
+                                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg>
+                                                </a>
+                                                <form method="post" action="/settings/categories/<%= c.category_id %>/delete" onsubmit="return confirm('Удалить эту категорию?')">
+                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                    <button type="submit" class="icon-button danger" <%= c.order_count > 0 ? 'disabled' : '' %> title="<%= c.order_count > 0 ? 'Категория связана с заказами' : 'Удалить категорию' %>" aria-label="Удалить <%= c.name %>">
+                                                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                                </tbody>
+                            </table>
                         </div>
+                        <p class="settings-muted settings-note">Категории, связанные с заказами, можно редактировать, но нельзя удалить. Изменение базовой стоимости не меняет стоимость существующих заказов.</p>
+                    <% } %>
+                </section>
+            <% } else if (tab === 'gallery') { %>
+                <section class="settings-panel">
+                    <header class="settings-panel-heading"><div><h2>Настройки галерей</h2><p class="settings-muted">Сроки доступа и хранение материалов</p></div></header>
+                    <div class="settings-info-row"><div><strong>Срок доступа по умолчанию</strong><p class="settings-muted">Можно будет изменить отдельно при создании или редактировании галереи.</p></div><span class="settings-status">1 месяц</span></div>
+                    <div class="settings-info-row"><div><strong>Удаление материалов</strong><p class="settings-muted">Удалённые галереи и снимки сохраняются для восстановления. Автоматическое физическое удаление не предусмотрено.</p></div><span class="settings-status">Логическое</span></div>
+                    <div class="settings-info-row"><div><strong>Корзина</strong><p class="settings-muted">Управление удалёнными материалами будет доступно в разделе галерей на следующем этапе.</p></div></div>
+                </section>
+            <% } else if (tab === 'security') { %>
+                <section class="settings-panel">
+                    <header class="settings-panel-heading"><div><h2>Безопасность</h2><p class="settings-muted">Изменение пароля аккаунта</p></div></header>
+                    <form method="post" action="/settings/password" class="settings-form password-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <label>Текущий пароль <span class="required-star">*</span><input type="password" name="currentPassword" autocomplete="current-password" required></label>
+                        <label>Новый пароль <span class="required-star">*</span><input type="password" name="newPassword" autocomplete="new-password" required minlength="8" maxlength="72"><small>Не менее 8 символов.</small></label>
+                        <label>Повтор нового пароля <span class="required-star">*</span><input type="password" name="confirmPassword" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+                        <div class="settings-actions"><button class="settings-primary" type="submit">Изменить пароль</button></div>
                     </form>
-
-                    <ul class="item-list">
-                        <% if (services.length > 0) { %>
-                            <% services.forEach(service => { %>
-                                <li class="item-card">
-                                    <div>
-                                        <h4><%= service.title %></h4>
-                                        <% if (service.description) { %><p><%= service.description %></p><% } %>
-                                        <div class="item-meta">
-                                            <% if (service.price) { %><span><i class="fa-solid fa-ruble-sign"></i> <%= service.price %></span><% } %>
-                                            <% if (service.duration_minutes) { %><span><i class="fa-regular fa-clock"></i> <%= service.duration_minutes %> мин.</span><% } %>
-                                        </div>
-                                    </div>
-                                    <form action="/settings/service/<%= service.service_id %>/delete" method="POST" style="margin: 0;" onsubmit="return confirm('Удалить услугу?');">
-                                        <button type="submit" class="btn-delete"><i class="fa-regular fa-trash-can"></i></button>
-                                    </form>
-                                </li>
-                            <% }) %>
-                        <% } else { %>
-                            <li style="color: #64748b; font-size: 14px; font-style: italic;">Нет добавленных услуг.</li>
-                        <% } %>
-                    </ul>
-                </div>
-            </div>
-        </div>
+                </section>
+            <% } %>
+        </main>
     </div>
 </body>
 </html>

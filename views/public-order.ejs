@@ -1,0 +1,29 @@
+<%- include('partials/head-v2',{title:'Оформление заказа'}) %>
+<link rel="stylesheet" href="/v2/client-area.css">
+<body>
+<% if(mode==='client'){ %><%- include('partials/client-header',{active}) %><% }else{ %><header class="workspace-header"><a class="brand" href="/">Photographer Assistant</a></header><% } %>
+<main class="client-area">
+<a href="/p/<%= p.portfolio_id %>">← Портфолио</a>
+<section class="settings-panel"><h1>Оформить заказ</h1><p>Фотограф: <%= p.first_name %> <%= p.last_name %></p>
+<% if(flash){ %><p class="client-notice"><%= flash %></p><% } %>
+<% if(mode!=='client'){ %><nav class="client-nav"><a class="<%= mode==='register'?'active':'' %>" href="/p/<%= p.portfolio_id %>/order">Новый клиент</a><a class="<%= mode==='login'?'active':'' %>" href="/p/<%= p.portfolio_id %>/order?mode=login">Уже есть аккаунт</a></nav><p><%= mode==='register'?'Создайте клиентский аккаунт одновременно с оформлением заказа.':'Войдите в клиентский аккаунт и оформите заказ.' %></p><% if(user){ %><p>После успешного оформления вы войдёте в аккаунт клиента.</p><% } %><% } %>
+<form method="post" class="settings-form" action="/p/<%= p.portfolio_id %>/order<%= mode==='login'?'?mode=login':'' %>">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<% if(mode==='register'){ %>
+<label>Имя<input name="firstName" autocomplete="given-name" maxlength="100" required value="<%= values.firstName||'' %>"></label>
+<label>Фамилия<input name="lastName" autocomplete="family-name" maxlength="100" required value="<%= values.lastName||'' %>"></label>
+<label>Телефон<input type="tel" name="phone" autocomplete="tel" maxlength="20" required value="<%= values.phone||'' %>"></label>
+<% } %>
+<% if(mode!=='client'){ %>
+<label>Электронная почта<input type="email" name="email" autocomplete="username" maxlength="255" required value="<%= values.email||'' %>"></label>
+<label><%= mode==='register'?'Придумайте пароль (от 8 символов)':'Пароль' %><input type="password" name="password" autocomplete="<%= mode==='register'?'new-password':'current-password' %>" <%= mode==='register'?'minlength=8':'' %> required maxlength="72"></label>
+<% } %>
+<label>Категория<select name="category" id="client-category" required><option value="">Выберите</option><% categories.forEach(k=>{ %><option value="<%= k.category_id %>" <%= String(k.category_id)===values.category?'selected':'' %> data-hours="<%= k.duration_hours %>" data-price="<%= k.price %>"><%= k.name %> · <%= k.price %> ₽ / <%= k.duration_hours %> ч</option><% }) %></select></label>
+<label>Дата съёмки<input type="date" name="date" required value="<%= values.date||'' %>"></label>
+<label>Время начала<input type="time" name="time" required value="<%= values.time||'' %>"></label>
+<label>Длительность, ч<input type="number" name="hours" id="client-hours" min="0.01" step="0.01" required value="<%= values.hours||'' %>"></label>
+<p id="client-price" class="settings-muted">Стоимость уточнит фотограф.</p>
+<label class="client-check"><input type="checkbox" name="consent" value="yes" required> Согласен(на) на обработку указанных персональных данных и изображений для оформления и выполнения заказа, обработки, хранения и передачи снимков в закрытой галерее.</label>
+<p class="settings-muted">Это согласие не разрешает публичное размещение фотографий. Разрешение на публикацию каждого снимка можно предоставить отдельно в личной галерее.</p>
+<div><button class="settings-primary" <%= categories.length?'':'disabled' %>><%= mode==='register'?'Зарегистрироваться и отправить заказ':mode==='login'?'Войти и отправить заказ':'Отправить заказ' %></button></div>
+</form></section></main><script src="/v2/client-area.js" defer></script></body></html>

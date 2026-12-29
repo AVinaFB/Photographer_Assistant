@@ -1,0 +1,15 @@
+<% const cover = photos.find(s=>s.is_portfolio_cover); const photoUrl = s => publicView ? '/p/'+portfolio.portfolio_id+'/photos/'+s.photo_id : '/portfolio/photos/'+s.photo_id+'/image'; %>
+<section class="portfolio-hero">
+    <% if(cover){ %><img src="<%= photoUrl(cover) %>" alt="" onerror="this.hidden=true"><% } %>
+    <div class="portfolio-hero-text"><h1><%= portfolio.name %></h1><p><%= portfolio.first_name %> <%= portfolio.last_name %></p></div>
+</section>
+<section class="portfolio-section"><h2>О себе</h2><p class="portfolio-description"><%= portfolio.description || 'Описание пока не добавлено.' %></p></section>
+<div class="portfolio-grid">
+    <% photos.forEach(s=>{ %><figure class="portfolio-tile" style="display:none"><img src="<%= photoUrl(s) %>" alt="Снимок фотографа" onload="this.parentElement.style.display='grid'" onerror="this.parentElement.remove()"></figure><% }) %>
+    <% if(!photos.length){ %><p class="settings-muted">Снимки пока не добавлены.</p><% } %>
+</div>
+<section class="portfolio-section"><h2>Что снимаю и сколько стоит?</h2>
+    <% if(!categories.length){ %><p class="settings-muted">Категории пока не добавлены.</p><% } %>
+    <div class="portfolio-services"><% categories.forEach(c=>{ %><article><h3><%= c.name %></h3><p><%= c.description || '' %></p><p><%= c.duration_hours %> ч · <strong><%= Number(c.price).toLocaleString('ru-RU') %> ₽</strong></p></article><% }) %></div>
+</section>
+<% if(publicView){ %><div class="portfolio-cta"><a class="settings-primary" href="/p/<%= portfolio.portfolio_id %>/order">Хочу фотосессию!</a><p><a class="settings-secondary" href="/p/<%= portfolio.portfolio_id %>/complaint">Пожаловаться на фотографа</a></p></div><% } %>

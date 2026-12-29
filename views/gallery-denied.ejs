@@ -1,0 +1,15 @@
+<%- include('partials/head-v2', { title: 'Доступ к галерее' }) %>
+<body class="auth-page">
+ <main class="auth-card message-card">
+  <h1>Доступ не предоставлен</h1>
+  <p>Возможно, вы не являетесь заказчиком данной фотосессии. Пожалуйста, попросите доступ у основного заказчика:</p>
+  <p><strong><%= owner.first_name %> <%= owner.last_name %></strong></p>
+  <p>После получения доступа вернитесь на эту страницу.</p>
+  <div class="auth-form">
+   <a class="small-button" href="/client/galleries/<%= galleryId %>">Проверить доступ снова</a>
+   <a class="small-button" href="/gallery-login/<%= galleryId %>">Войти другим аккаунтом</a>
+   <a href="/client/galleries">Мои галереи</a>
+  </div>
+ </main>
+</body>
+</html>
